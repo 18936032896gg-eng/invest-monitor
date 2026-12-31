@@ -137,17 +137,26 @@ def fetch_yf_hist(ticker: str, period: str = "5y") -> Optional[pd.DataFrame]:
 
 
 def fetch_buffett_indicator() -> Optional[float]:
+    """用 yfinance Wilshire 5000 (^FTW5000 / ^W5000) + FRED GDP 计算美股巴菲特指标(%)"""
     try:
-        r1 = requests.get("https://fred.stlouisfed.org/graph/fredgraph.csv?id=WILL5000PR", timeout=12)
+        w_val = None
+        for sym in ("^FTW5000", "^W5000"):
+            wdf = fetch_yf_hist(sym, "1mo")
+            if wdf is not None and not wdf.empty:
+                w_val = float(wdf["Close"].iloc[-1])
+                break
+        if w_val is None:
+            return None
         r2 = requests.get("https://fred.stlouisfed.org/graph/fredgraph.csv?id=GDP", timeout=12)
-        w = pd.read_csv(io.StringIO(r1.text))
+        if r2.status_code != 200 or "DATE" not in r2.text[:60].upper():
+            return None
         g = pd.read_csv(io.StringIO(r2.text))
-        w_val = pd.to_numeric(w.iloc[:, 1], errors="coerce").dropna().iloc[-1]
         g_val = pd.to_numeric(g.iloc[:, 1], errors="coerce").dropna().iloc[-1]
         if g_val > 0:
+            # FT Wilshire 5000 点位 ≈ 十亿美元总市值（1点 ≈ 1.05B），GDP 单位十亿美元
             return round(float(w_val * 1.05 / g_val * 100.0), 1)
     except Exception as e:
-        print(f"[WARN] FRED 巴菲特指标拉取失败（保留基线值）: {e}")
+        print(f"[WARN] 巴菲特指标拉取失败（保留基线值）: {e}")
     return None
 
 
@@ -178,7 +187,10 @@ def fetch_cn10y_yield() -> Optional[float]:
     if ak is None:
         return None
     try:
-        df = ak.bond_zh_us_rate()
+        fn = getattr(ak, "bond_zh_us_yield_em", None) or getattr(ak, "bond_zh_us_rate", None)
+        if fn is None:
+            return None
+        df = fn()
         if df is not None and not df.empty:
             for col in df.columns:
                 if "中国国债收益率10年" in str(col):
