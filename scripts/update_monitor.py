@@ -219,8 +219,69 @@ def save_snapshot(data: Dict[str, Any]) -> None:
 
 
 # ==========================================
-# 三、企微群机器人推送
+# 三、通知推送（支持 iPhone Bark 多设备 + 企微兜底）
 # ==========================================
+
+PAGE_URL = "https://18936032896gg-eng.github.io/invest-monitor/"
+
+
+def normalize_bark_endpoint(raw_url: str) -> str:
+    """
+    容错处理：即使用户不小心把 Bark 示例路径一起复制了
+    (如 https://api.day.app/AbCdEf/这里改成你自己的推送内容)，也自动截取成干净的 https://api.day.app/AbCdEf/
+    """
+    u = raw_url.strip()
+    m = re.match(r"^(https?://[^/]+/[^/?#]+)", u)
+    if m:
+        return m.group(1).rstrip("/") + "/"
+    return u.rstrip("/") + "/"
+
+
+def send_bark_alert(data: Dict[str, Any], alerts: list) -> None:
+    raw = os.environ.get("BARK_URLS", "").strip() or os.environ.get("BARK_URL", "").strip()
+    if not raw:
+        print("[INFO] 未设置 BARK_URLS / BARK_URL，跳过 iPhone Bark 推送。")
+        return
+
+    urls = [normalize_bark_endpoint(x) for x in re.split(r"[,;\n]+", raw) if x.strip()]
+    liq = data["liquidity"]
+    bf = data["buffett_indicator"]
+    tx = data["tencent"]
+
+    # 紧凑清晰的 iPhone 通知标题与正文
+    alert_flag = f"🚨{len(alerts)}条提醒" if alerts else "✅常规持有"
+    title = f"🧭 投资早报 | 流动性{liq['score']} | {alert_flag}"
+
+    idx_brief = " / ".join(
+        f"{x['name'].split(' ')[0]}:{x['action']}{x['units']}份"
+        for x in data["indices"][:5]
+    )
+    body_lines = [
+        f"🌊 流动性 {liq['score']}/100 (DXY {liq['items'][0]['value']} | US10Y {liq['items'][1]['value']}% | VIX {liq['items'][2]['value']})",
+        f"🇺🇸 巴菲特指标 {bf['current_pct']}% ({bf['status']})",
+        f"🎯 腾讯 HK${tx['price']} | 顶底 {tx['dingdi']['current']} | RSI {tx['dingdi']['rsi14']}",
+        f"🌍 定投: {idx_brief}",
+    ]
+    if alerts:
+        body_lines.append("— 重点提醒 —")
+        body_lines.extend(alerts[:4])
+    body = "\n".join(body_lines)
+
+    payload = {
+        "title": title,
+        "body": body,
+        "url": PAGE_URL,
+        "group": "投资信号雷达",
+        "sound": "minuet",
+    }
+
+    for i, endpoint in enumerate(urls, 1):
+        try:
+            resp = requests.post(endpoint, json=payload, timeout=12)
+            print(f"[INFO] Bark 推送设备 #{i} 状态: {resp.status_code}")
+        except Exception as e:
+            print(f"[WARN] Bark 推送设备 #{i} 失败: {e}")
+
 
 def send_wecom_alert(data: Dict[str, Any], alerts: list) -> None:
     webhook = os.environ.get("WECOM_WEBHOOK", "").strip()
@@ -396,6 +457,7 @@ def main() -> None:
 
     save_snapshot(data)
     print(f"[OK] snapshot.js 已更新（{data['meta']['updated_at']}），触发提醒 {len(alerts)} 条。")
+    send_bark_alert(data, alerts)
     send_wecom_alert(data, alerts)
 
 
