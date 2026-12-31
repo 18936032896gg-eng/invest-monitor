@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.env
+.env.*
+*.local
+*private*
+*持仓*
+*账本*
+.DS_Store
+Thumbs.db

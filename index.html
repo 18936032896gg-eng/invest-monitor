@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>个人投资信号与组合风控雷达</title>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+  <script src="./data/snapshot.js"></script>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131a2e;
+      --panel-2: #19223c;
+      --border: #253154;
+      --text: #e6ecff;
+      --muted: #93a3c7;
+      --good: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --accent: #38bdf8;
+      --purple: #a78bfa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: 48px;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    .container { max-width: 1360px; margin: 0 auto; padding: 16px 20px; }
+
+    /* Header */
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 16px 20px; background: var(--panel);
+      border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50;
+    }
+    .brand h1 { font-size: 19px; font-weight: 700; letter-spacing: 0.3px; }
+    .brand p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .top-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .btn {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600;
+      transition: all .15s;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-primary { background: #1d4ed8; border-color: #2563eb; color: #fff; }
+    .btn-primary:hover { background: #2563eb; color: #fff; }
+
+    /* Badges */
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .b-good { background: rgba(34,197,94,.16); color: #4ade80; border: 1px solid rgba(34,197,94,.35); }
+    .b-warn { background: rgba(245,158,11,.16); color: #fbbf24; border: 1px solid rgba(245,158,11,.35); }
+    .b-danger { background: rgba(239,68,68,.16); color: #f87171; border: 1px solid rgba(239,68,68,.35); }
+    .b-neutral { background: rgba(56,189,248,.14); color: #7dd3fc; border: 1px solid rgba(56,189,248,.3); }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px 18px;
+    }
+    .card-title {
+      font-size: 15px; font-weight: 700; margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 1024px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 680px) { .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+
+    /* Liquidity Hero */
+    .liq-hero {
+      background: linear-gradient(135deg, #131c36 0%, #192548 100%);
+      border: 1px solid #2c3e70; border-radius: 14px; padding: 16px 18px; margin-bottom: 16px;
+    }
+    .liq-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .liq-score-box { display: flex; align-items: center; gap: 12px; }
+    .liq-score { font-size: 28px; font-weight: 800; color: #fbbf24; }
+    .liq-plain {
+      font-size: 13px; color: #cbd5f5; background: rgba(11,16,32,.55);
+      border-left: 3px solid var(--accent); padding: 9px 12px; border-radius: 6px; margin-bottom: 12px;
+    }
+    .metric-card {
+      background: rgba(11,16,32,.6); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px;
+    }
+    .metric-card .m-val { font-size: 22px; font-weight: 800; margin: 4px 0; }
+    .metric-card .m-plain { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.45; }
+    .progress-bar { height: 6px; background: #1e293b; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+    .progress-fill { height: 100%; border-radius: 99px; }
+
+    .cmdty-strip {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+    .cmdty-pill {
+      background: rgba(11,16,32,.6); border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 10px; font-size: 12px; flex: 1 1 210px;
+    }
+    .cmdty-pill b { color: #fff; }
+    .cmdty-pill span { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+
+    /* Tabs */
+    .tabs {
+      display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0;
+      border-bottom: 1px solid var(--border); padding-bottom: 10px;
+    }
+    .tab-btn {
+      background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+      padding: 10px 16px; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 700;
+      transition: all .15s;
+    }
+    .tab-btn.active {
+      background: #1d4ed8; color: #fff; border-color: #3b82f6;
+      box-shadow: 0 4px 14px rgba(37,99,235,.35);
+    }
+    .panel-section { display: none; }
+    .panel-section.active { display: block; }
+
+    /* Plain explainer box */
+    .explainer {
+      background: rgba(56,189,248,.07); border: 1px solid rgba(56,189,248,.22);
+      border-radius: 8px; padding: 10px 12px; font-size: 12.5px; color: #cfe8ff; margin-top: 10px;
+    }
+    .explainer-warn {
+      background: rgba(239,68,68,.09); border: 1px solid rgba(239,68,68,.32);
+      border-radius: 8px; padding: 11px 14px; font-size: 13px; color: #fecaca; margin-bottom: 14px;
+    }
+
+    /* Controls */
+    .control-bar {
+      display: flex; flex-wrap: wrap; gap: 16px; align-items: center;
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 16px; margin-bottom: 14px;
+    }
+    .ctrl-item { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+    .ctrl-item input[type="range"] { width: 110px; accent-color: var(--accent); }
+    .switch-btn {
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+      border: 1px solid var(--border);
+    }
+    .decision-banner {
+      border-radius: 12px; padding: 14px 16px; margin-bottom: 14px;
+      border: 1px solid var(--border); font-size: 14px;
+    }
+    .decision-banner h3 { font-size: 16px; margin-bottom: 4px; }
+
+    /* Charts */
+    .chart-box { width: 100%; height: 310px; }
+    .chart-box-sm { width: 100%; height: 240px; }
+
+    /* Index cards */
+    .idx-card {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; cursor: pointer; transition: all .15s;
+    }
+    .idx-card:hover, .idx-card.selected {
+      border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent);
+    }
+    .idx-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .idx-nums { font-size: 12px; color: var(--muted); display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 6px; }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-weight: 600; background: rgba(11,16,32,.4); }
+    tr:hover td { background: rgba(56,189,248,.04); }
+
+    /* Drawer (Glossary) */
+    .drawer-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 90;
+    }
+    .drawer-backdrop.open { display: block; }
+    .drawer {
+      position: fixed; top: 0; right: -460px; width: 440px; max-width: 92vw; height: 100vh;
+      background: var(--panel); border-left: 1px solid var(--border); z-index: 100;
+      transition: right .22s ease; overflow-y: auto; padding: 20px;
+    }
+    .drawer.open { right: 0; }
+    .gloss-item {
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px; margin-bottom: 10px;
+    }
+    .gloss-item h4 { font-size: 14px; margin-bottom: 4px; display: flex; justify-content: space-between; }
+    .gloss-item p { font-size: 12.5px; color: #cbd5f5; }
+
+    /* Local portfolio editor */
+    textarea.json-box {
+      width: 100%; min-height: 120px; background: #0b1020; color: #e2e8f0;
+      border: 1px solid var(--border); border-radius: 8px; padding: 10px;
+      font-family: Consolas, monospace; font-size: 12px;
+    }
+    .footer-note { text-align: center; font-size: 12px; color: var(--muted); margin-top: 28px; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <h1>🧭 个人四维投资信号 & 组合风控雷达</h1>
+      <p id="metaLine">加载数据中...</p>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-primary" onclick="toggleGlossary(true)">📖 小白指标词典（大白话）</button>
+      <button class="btn" onclick="switchTab('panel4')">🔒 我的私有持仓体检</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Global Liquidity Valve (High Weight DXY) -->
+    <section class="liq-hero">
+      <div class="liq-header">
+        <div class="liq-score-box">
+          <div>
+            <div style="font-size:12px;color:var(--muted);">🌊 全球流动性总阀评分（美元 DXY 占 40% 核心权重）</div>
+            <div style="display:flex;align-items:baseline;gap:10px;margin-top:2px;">
+              <span class="liq-score" id="liqScore">--</span>
+              <span style="font-size:13px;color:var(--muted);">/ 100</span>
+              <span id="liqRegimeBadge" class="badge b-warn">--</span>
+            </div>
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--muted);max-width:460px;">
+          <b>为什么把美元指数权重提到 40%？</b> 你的资产里有 ~80% 关联中国/港股 + 有色金属，它们和美元指数呈<b>强负相关</b>——美元抽水时估值和商品往往一起挨打。
+        </div>
+      </div>
+      <div class="liq-plain" id="liqPlain"></div>
+      <div class="grid-4" id="liqCards"></div>
+      <div class="cmdty-strip" id="cmdtyStrip"></div>
+    </section>
+
+    <!-- 4-Panel Navigation -->
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="panel1" onclick="switchTab('panel1')">① 腾讯专属减持雷达 (00700)</button>
+      <button class="tab-btn" data-tab="panel2" onclick="switchTab('panel2')">② 全球宽基 & 美股巴菲特指标</button>
+      <button class="tab-btn" data-tab="panel3" onclick="switchTab('panel3')">③ 高股息 & 周期资源雷达</button>
+      <button class="tab-btn" data-tab="panel4" onclick="switchTab('panel4')">④ 组合健康度 & 宏观相关性</button>
+    </nav>
+
+    <!-- ==================== PANEL 1: TENCENT ==================== -->
+    <section id="panel1" class="panel-section active">
+      <div class="control-bar">
+        <div class="ctrl-item">
+          <span><b>公司交易窗口：</b></span>
+          <button id="windowToggleBtn" class="switch-btn b-danger" onclick="toggleTxWindow()">🔒 当前：禁售期（点击切换）</button>
+        </div>
+        <div class="ctrl-item">
+          <span>我的腾讯占比(含RSU)：<b id="txWeightVal">35.4%</b></span>
+          <input type="range" id="txWeightSlider" min="5" max="60" step="0.5" value="35.4" oninput="updateTxDecision()" />
+        </div>
+        <div class="ctrl-item">
+          <span>目标上限：<b id="txCapVal">20%</b></span>
+          <input type="range" id="txCapSlider" min="10" max="35" step="1" value="20" oninput="updateTxDecision()" />
+        </div>
+      </div>
+
+      <div id="txDecisionBanner" class="decision-banner"></div>
+
+      <div class="grid-4" id="txKpis" style="margin-bottom:14px;"></div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div class="card">
+          <div class="card-title">
+            <span>腾讯 近5年 PE(TTM) 合理区间 + 股价</span>
+            <span class="badge b-good" id="txPeBadge">--</span>
+          </div>
+          <div id="chartTxPe" class="chart-box"></div>
+          <div class="explainer">
+            <b>💡 怎么看这张图：</b> 紫色阴影带是腾讯近 5 年的 <b>[P25, P75] 合理波动区（14.3–21.9 倍）</b>。现在 PE 只有 11 倍出头（远低于 P10 绿虚线），说明处于历史极度低估区——<b>存量仓位别在这里恐慌贱卖</b>，等它修复回紫色带中上沿（16–20 倍）再顺手减仓换美股。
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>腾讯 近5年 市现率(PCF) + 股东回报底盘</span>
+            <span class="badge b-good" id="txPcfBadge">--</span>
+          </div>
+          <div id="chartTxPcf" class="chart-box"></div>
+          <div class="explainer">
+            <b>💡 为什么看 PCF 和回购率？</b> 净利润可能被投资收益扰动，但<b>经营现金流（PCF）+ 回购注销 + 分红（合计 ~4.1%）</b>很难造假。PCF 处于 0% 分位说明市场只给腾讯极低的现金流倍数，往下跌有公司回购托底。
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>腾讯 顶底指标 (75, 20, 15) + RSI(14) 买卖波段雷达</span>
+          <span class="badge b-warn" id="txDdBadge">--</span>
+        </div>
+        <div id="chartTxDingdi" class="chart-box-sm"></div>
+        <div class="explainer">
+          <b>💡 算法大白话（同事同款公式）：</b> <code>顶底 = 100 − (3×K − 2×D)</code>（基于 75 日极值与 20/15 日平滑）。<b>分数越高越接近短中期底部</b>（≥100 红线是超卖买区），<b>分数越低越接近阶段顶部</b>（≤0 绿线是超买卖区）。对你来说：<b>当公司窗口打开 + 顶底跌破 10 且 RSI &gt; 70 时，就是最舒服的“顺手减持腾讯”波段卖点！</b>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PANEL 2: INDICES & BUFFETT ==================== -->
+    <section id="panel2" class="panel-section">
+      <!-- Buffett Indicator Card -->
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-title">
+          <span>🇺🇸 美股大周期尺子：巴菲特指标（美股总市值 ÷ 美国 GDP）</span>
+          <span id="buffettBadge" class="badge b-danger">--</span>
+        </div>
+        <div class="grid-2" style="align-items:center;">
+          <div>
+            <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:8px;">
+              <span id="buffettVal" style="font-size:36px;font-weight:800;color:#f87171;">--%</span>
+              <span style="font-size:13px;color:var(--muted);">长期趋势中枢约 <b id="buffettTrend">--%</b>（高于趋势 <b id="buffettStd">--σ</b>）</span>
+            </div>
+            <div class="explainer" id="buffettPlain"></div>
+            <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;font-size:12px;">
+              <span class="badge b-good">&lt;100% 便宜区</span>
+              <span class="badge b-neutral">100%–140% 合理区</span>
+              <span class="badge b-warn">140%–175% 偏贵区</span>
+              <span class="badge b-danger">&gt;175% 历史极高警戒（只定投不梭哈）</span>
+            </div>
+          </div>
+          <div id="chartBuffett" class="chart-box-sm"></div>
+        </div>
+      </div>
+
+      <!-- 7 Market Cards -->
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-title">
+          <span>🌍 全球宽基与大类定投信号矩阵（点击任意卡片切换下方走势图）</span>
+          <span style="font-size:12px;color:var(--muted);">定投油门铁律：情绪 ≤10 全力4份｜10–20 强力3份｜20–30 进攻2份｜≥30 普通1份</span>
+        </div>
+        <div class="grid-4" id="indexCards"></div>
+      </div>
+
+      <!-- Selected Index Detail Chart -->
+      <div class="card">
+        <div class="card-title">
+          <span id="selIdxTitle">标的近 5 年温度与顶底走势</span>
+          <span id="selIdxBadge" class="badge b-neutral">--</span>
+        </div>
+        <div class="explainer" id="selIdxPlain" style="margin-top:0;margin-bottom:12px;"></div>
+        <div id="chartIndexDetail" class="chart-box"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PANEL 3: DIVIDEND & CYCLICAL ==================== -->
+    <section id="panel3" class="panel-section">
+      <div class="explainer-warn">
+        <b>⚠️ 避坑核心原则（千万别把同事的 PE 模板套在下面这些票上！）：</b><br/>
+        1. <b>周期资源股（神火、云铝、紫金、煤炭）看 PE 是反的</b>——行业顶峰赚大钱时 PE 最低（看似极度低估其实是山顶），低谷微利时 PE 飙高。必须改看 <b>PB 5 年分位 + 现货价格/库存底线（鹿鼎公硬数据）+ 顶底(75,20,15)</b>。<br/>
+        2. <b>高股息防守国企（华能、电信、移动、中海油）的核心锚是「股息率」</b>——高于 6.5% 安心吃息，被市场炒到低于 5% 或行业利润恶化（如煤价大涨压垮纯火电）果断分批止盈！
+      </div>
+
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-title">
+          <span>⛏️ 阵营 A：周期资源股雷达（看 PB 分位 + 现货硬锚 + 顶底）</span>
+          <span class="badge b-warn">绝不用 PE 判顶底</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>标的</th>
+                <th>现价</th>
+                <th>PB(5年分位)</th>
+                <th>股息率</th>
+                <th>顶底 / RSI</th>
+                <th>现货与基本面硬锚</th>
+                <th>操作信号</th>
+              </tr>
+            </thead>
+            <tbody id="cyclicalTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>💰 阵营 B：高股息国企防守雷达（看股息率安全区 + 顶底）</span>
+          <span class="badge b-good">红利标尺：&gt;6.5% 低估 ｜ &lt;5% 警戒止盈</span>
+        </div>
+        <div class="grid-2" id="dividendCards"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PANEL 4: PORTFOLIO & CORRELATION ==================== -->
+    <section id="panel4" class="panel-section">
+      <div class="explainer" style="margin-top:0;margin-bottom:14px;border-color:rgba(34,197,94,.4);background:rgba(34,197,94,.08);color:#dcfce7;">
+        <b>🔒 100% 本地隐私隔离设计：</b> 本网页的公开数据文件 <code>snapshot.js</code> <b>不包含你的任何真实持仓金额</b>。下方持仓数据仅保存在<b>你当前电脑的浏览器 <code>localStorage</code></b> 中，刷新不丢失，且绝不上传任何服务器。
+      </div>
+
+      <div class="grid-4" id="portAlerts" style="margin-bottom:14px;"></div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div class="card">
+          <div class="card-title">
+            <span>📊 当前组合结构分布（本地实时计算）</span>
+            <span class="badge b-neutral" id="portModeBadge">示例比例模式</span>
+          </div>
+          <div id="chartPortPie" class="chart-box"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>🛠️ 本地持仓配置（纯本机浏览器存储）</span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn" style="padding:4px 10px;font-size:12px;" onclick="saveLocalPortfolio()">保存并重算</button>
+              <button class="btn" style="padding:4px 10px;font-size:12px;" onclick="resetLocalPortfolio()">恢复示例</button>
+            </div>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">
+            你可以在下面直接修改各项 <code>weight_pct</code>（占比%）或你自己的 <code>drawdown_pct</code>（当前总回撤%），点“保存并重算”立即刷新左侧图表和红灯告警：
+          </div>
+          <div class="ctrl-item" style="margin-bottom:8px;">
+            <span>当前组合回撤(%)：</span>
+            <input type="number" id="curDdInput" step="0.1" value="-9.9" style="width:80px;background:#0b1020;color:#fff;border:1px solid var(--border);border-radius:6px;padding:4px 8px;" />
+            <span style="font-size:12px;color:var(--muted);">（同事回撤告警线：-6% ｜ 同事当前：-7.14%）</span>
+          </div>
+          <textarea id="portJsonBox" class="json-box"></textarea>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🔗 跨资产「宏观相关性」速查表（别再被同方向资产一起砸穿！）</span>
+          <span class="badge b-neutral">理解联动，才能做真分散</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>你持有的资产大类</th>
+                <th>美元指数 DXY ↑</th>
+                <th>10年美债 US10Y ↑</th>
+                <th>铝 / 煤现货联动</th>
+                <th>恐慌 VIX ↑</th>
+                <th>大白话实战提示</th>
+              </tr>
+            </thead>
+            <tbody id="corrTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer-note" id="footerNote"></div>
+  </div>
+
+  <!-- Glossary Drawer -->
+  <div id="drawerBackdrop" class="drawer-backdrop" onclick="toggleGlossary(false)"></div>
+  <aside id="glossaryDrawer" class="drawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <h2 style="font-size:17px;">📖 小白指标词典（全部翻译成人话）</h2>
+      <button class="btn" onclick="toggleGlossary(false)">关闭 ✕</button>
+    </div>
+    <div id="glossaryList"></div>
+  </aside>
+
+<script>
+const D = window.MONITOR_DATA;
+let txWindowOpen = false;
+let selectedIdxId = "spy";
+const charts = {};
+
+function badgeClass(lvl) {
+  if (lvl === "good") return "b-good";
+  if (lvl === "warn") return "b-warn";
+  if (lvl === "danger") return "b-danger";
+  return "b-neutral";
+}
+
+function initHeaderAndLiquidity() {
+  document.getElementById("metaLine").textContent = `更新时间：${D.meta.updated_at} ｜ ${D.meta.mode}`;
+  document.getElementById("footerNote").textContent = D.meta.data_note;
+
+  const liq = D.liquidity;
+  document.getElementById("liqScore").textContent = liq.score;
+  const rb = document.getElementById("liqRegimeBadge");
+  rb.textContent = liq.regime;
+  rb.className = "badge " + badgeClass(liq.regime_level);
+  document.getElementById("liqPlain").textContent = "💡 大白话解读：" + liq.summary_plain;
+
+  const cardsHtml = liq.items.map(it => {
+    const pct = Math.max(0, Math.min(100, ((it.value - it.range_low) / (it.range_high - it.range_low)) * 100));
+    const col = it.level === "danger" ? "#ef4444" : it.level === "warn" ? "#f59e0b" : "#22c55e";
+    return `
+      <div class="metric-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <span style="font-size:12.5px;font-weight:700;">${it.name}</span>
+          <span class="badge ${badgeClass(it.level)}">${it.weight_tag}</span>
+        </div>
+        <div class="m-val" style="color:${col}">${it.value}${it.unit} <span style="font-size:12px;font-weight:600;color:var(--muted);">${it.status}</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${col};"></div></div>
+        <div class="m-plain">${it.plain}</div>
+      </div>`;
+  }).join("");
+  document.getElementById("liqCards").innerHTML = cardsHtml;
+
+  document.getElementById("cmdtyStrip").innerHTML = liq.commodities.map(c => `
+    <div class="cmdty-pill">
+      <b>${c.name}：</b><span style="display:inline;color:#7dd3fc;font-weight:700;">${c.value}</span>
+      <span>${c.note}</span>
+    </div>`).join("");
+}
+
+function toggleTxWindow() {
+  txWindowOpen = !txWindowOpen;
+  const btn = document.getElementById("windowToggleBtn");
+  if (txWindowOpen) {
+    btn.className = "switch-btn b-good";
+    btn.textContent = "🔓 当前：交易窗口开放（可操作）";
+  } else {
+    btn.className = "switch-btn b-danger";
+    btn.textContent = "🔒 当前：禁售期（点击切换）";
+  }
+  updateTxDecision();
+}
+
+function updateTxDecision() {
+  const tx = D.tencent;
+  const w = parseFloat(document.getElementById("txWeightSlider").value);
+  const cap = parseFloat(document.getElementById("txCapSlider").value);
+  document.getElementById("txWeightVal").textContent = w.toFixed(1) + "%";
+  document.getElementById("txCapVal").textContent = cap + "%";
+
+  const over = w > cap;
+  const banner = document.getElementById("txDecisionBanner");
+  let bg, border, title, body;
+
+  if (!txWindowOpen) {
+    bg = "rgba(239,68,68,.10)"; border = "rgba(239,68,68,.35)";
+    title = "🔒 员工禁售期：观望不动，记录观察信号";
+    body = `当前你的腾讯占比 <b>${w.toFixed(1)}%</b>（目标上限 ${cap}%，${over ? "超出 " + (w-cap).toFixed(1) + " 个百分点" : "在目标内"}）。腾讯当前 PE ${tx.pe.current}（${tx.pe.pct}% 分位，极度低估）、顶底 ${tx.dingdi.current}。窗口期打开前不做操作，等下个开窗日看估值是否修复回 16–20 倍再决定存量减持力度。`;
+  } else if (!over) {
+    bg = "rgba(34,197,94,.10)"; border = "rgba(34,197,94,.35)";
+    title = "✅ 占比已回到目标安全区内，按正常估值持有";
+    body = `腾讯占比 ${w.toFixed(1)}% ≤ 目标上限 ${cap}%。当前估值极度低估（PE ${tx.pe.pct}% / PCF ${tx.pcf.pct}%），无需急于减持。`;
+  } else if (tx.dingdi.current <= 10 && tx.dingdi.rsi14 >= 70) {
+    bg = "rgba(34,197,94,.18)"; border = "#22c55e";
+    title = "🔔 强烈减持窗口触发！窗口开放 + 超配 + 短线超买";
+    body = `当前占比 ${w.toFixed(1)}% 超过上限 ${cap}%，且顶底跌破 10 / RSI 超买，建议立刻分批减持超出部分并换美元配置到嘉信 VOO/QQQ/SGOV！`;
+  } else if (tx.pe.pct >= 40) {
+    bg = "rgba(34,197,94,.14)"; border = "#22c55e";
+    title = "🟢 估值修复减持窗口：窗口开放 + 估值回到合理区";
+    body = `当前占比 ${w.toFixed(1)}% 超出上限 ${cap}%，PE 已修复到合理区，建议按计划分批减持压回 ${cap}% 以内。`;
+  } else {
+    bg = "rgba(245,158,11,.12)"; border = "rgba(245,158,11,.45)";
+    title = "🟡 窗口开放但当前估值极度低估：只减「新归属增量」，存量先别恐慌贱卖！";
+    body = `你的腾讯占比 <b>${w.toFixed(1)}%</b> 明显超出上限 <b>${cap}%</b>，但现在腾讯 PE 只有 <b>${tx.pe.current}（${tx.pe.pct}% 分位）</b>、PCF <b>${tx.pcf.pct}% 分位</b>、美元指数偏强压制估值。<br/>👉 <b>最理性的动作</b>：① 本次新归属的 RSU 照常先卖掉 50%–100% 换美元去嘉信，锁住敞口不再膨胀；② 存量老股先拿稳，等 PE 修复回紫色合理区（16–18 倍+）或顶底跌破 20 再大步减！`;
+  }
+
+  banner.style.background = bg;
+  banner.style.borderColor = border;
+  banner.innerHTML = `<h3>${title}</h3><p style="font-size:13px;color:#e2e8f0;margin-top:4px;">${body}</p>`;
+}
+
+function initTencentPanel() {
+  const tx = D.tencent;
+  document.getElementById("txPeBadge").textContent = `当前 ${tx.pe.current} ｜ ${tx.pe.pct}% 分位 (${tx.pe.status})`;
+  document.getElementById("txPcfBadge").textContent = `当前 ${tx.pcf.current} ｜ ${tx.pcf.pct}% 分位 (${tx.pcf.status})`;
+  document.getElementById("txDdBadge").textContent = `顶底 ${tx.dingdi.current} ｜ RSI ${tx.dingdi.rsi14}`;
+
+  document.getElementById("txKpis").innerHTML = `
+    <div class="metric-card"><div style="font-size:12px;color:var(--muted);">现价 (${tx.code})</div><div class="m-val" style="color:#7dd3fc;">HK$${tx.price}</div><div class="m-plain">恒科基准温度仅 ${tx.hstech_temp}%，不可直接拿来催自己加买</div></div>
+    <div class="metric-card"><div style="font-size:12px;color:var(--muted);">PE / PB / PCF 5年分位</div><div class="m-val" style="color:#4ade80;">${tx.pe.pct}% / ${tx.pb.pct}% / ${tx.pcf.pct}%</div><div class="m-plain">三项估值全部在近 5 年最便宜区间</div></div>
+    <div class="metric-card"><div style="font-size:12px;color:var(--muted);">股东总回报（股息+回购）</div><div class="m-val" style="color:#fbbf24;">~${tx.shareholder_yield.total}%</div><div class="m-plain">分红 ${tx.shareholder_yield.dividend}% + 回购注销约 ${tx.shareholder_yield.buyback}%，底部支撑强</div></div>
+    <div class="metric-card"><div style="font-size:12px;color:var(--muted);">宏观核心制约</div><div class="m-val" style="font-size:17px;color:#f87171;">美元 DXY 负相关</div><div class="m-plain">${tx.dxy_impact}</div></div>
+  `;
+
+  updateTxDecision();
+
+  // Chart 1: PE
+  charts.txPe = echarts.init(document.getElementById("chartTxPe"));
+  charts.txPe.setOption({
+    backgroundColor: "transparent",
+    tooltip: { trigger: "axis" },
+    legend: { textStyle: { color: "#93a3c7" }, top: 0 },
+    grid: { left: 44, right: 48, top: 34, bottom: 28 },
+    xAxis: { type: "category", data: tx.series.dates, axisLabel: { color: "#93a3c7", fontSize: 11 } },
+    yAxis: [
+      { type: "value", name: "PE", min: 8, max: 28, axisLabel: { color: "#93a3c7" }, splitLine: { lineStyle: { color: "#1e293b" } } },
+      { type: "value", name: "HK$", min: 180, max: 560, axisLabel: { color: "#93a3c7" }, splitLine: { show: false } }
+    ],
+    series: [
+      {
+        name: "腾讯 PE(TTM)", type: "line", data: tx.series.pe, smooth: true, lineStyle: { width: 2.5, color: "#38bdf8" },
+        markArea: {
+          silent: true, itemStyle: { color: "rgba(167,139,250,0.14)" },
+          data: [[{ yAxis: tx.pe.p25, name: "合理区间[P25,P75]" }, { yAxis: tx.pe.p75 }]]
+        },
+        markLine: {
+          silent: true, symbol: "none", label: { color: "#cbd5e1", fontSize: 10 },
+          data: [
+            { yAxis: tx.pe.p90, name: "P90", lineStyle: { color: "#ef4444", type: "dashed" } },
+            { yAxis: tx.pe.p50, name: "中位数", lineStyle: { color: "#f59e0b" } },
+            { yAxis: tx.pe.p10, name: "P10", lineStyle: { color: "#22c55e", type: "dashed" } }
+          ]
+        }
+      },
+      { name: "股价(HK$)", type: "line", yAxisIndex: 1, data: tx.series.price, smooth: true, lineStyle: { width: 1.5, color: "#64748b", type: "dotted" }, showSymbol: false }
+    ]
+  });
+
+  // Chart 2: PCF
+  charts.txPcf = echarts.init(document.getElementById("chartTxPcf"));
+  charts.txPcf.setOption({
+    backgroundColor: "transparent",
+    tooltip: { trigger: "axis" },
+    legend: { textStyle: { color: "#93a3c7" }, top: 0 },
+    grid: { left: 44, right: 48, top: 34, bottom: 28 },
+    xAxis: { type: "category", data: tx.series.dates, axisLabel: { color: "#93a3c7", fontSize: 11 } },
+    yAxis: [
+      { type: "value", name: "PCF", min: 6, max: 24, axisLabel: { color: "#93a3c7" }, splitLine: { lineStyle: { color: "#1e293b" } } },
+      { type: "value", name: "HK$", min: 180, max: 560, axisLabel: { color: "#93a3c7" }, splitLine: { show: false } }
+    ],
+    series: [
+      {
+        name: "腾讯 PCF(市现率)", type: "line", data: tx.series.pcf, smooth: true, lineStyle: { width: 2.5, color: "#a78bfa" },
+        markArea: {
+          silent: true, itemStyle: { color: "rgba(167,139,250,0.14)" },
+          data: [[{ yAxis: tx.pcf.p25 }, { yAxis: tx.pcf.p75 }]]
+        },
+        markLine: {
+          silent: true, symbol: "none", label: { color: "#cbd5e1", fontSize: 10 },
+          data: [
+            { yAxis: tx.pcf.p90, name: "P90", lineStyle: { color: "#ef4444", type: "dashed" } },
+            { yAxis: tx.pcf.p50, name: "中位数", lineStyle: { color: "#f59e0b" } },
+            { yAxis: tx.pcf.p10, name: "P10", lineStyle: { color: "#22c55e", type: "dashed" } }
+          ]
+        }
+      },
+      { name: "股价(HK$)", type: "line", yAxisIndex: 1, data: tx.series.price, smooth: true, lineStyle: { width: 1.5, color: "#64748b", type: "dotted" }, showSymbol: false }
+    ]
+  });
+
+  // Chart 3: Dingdi + RSI
+  charts.txDd = echarts.init(document.getElementById("chartTxDingdi"));
+  charts.txDd.setOption({
+    backgroundColor: "transparent",
+    tooltip: { trigger: "axis" },
+    legend: { textStyle: { color: "#93a3c7" }, top: 0 },
+    grid: { left: 44, right: 44, top: 34, bottom: 28 },
+    xAxis: { type: "category", data: tx.series.dates, axisLabel: { color: "#93a3c7", fontSize: 11 } },
+    yAxis: { type: "value", min: -10, max: 115, axisLabel: { color: "#93a3c7" }, splitLine: { lineStyle: { color: "#1e293b" } } },
+    series: [
+      {
+        name: "顶底线(75,20,15)", type: "line", data: tx.series.dingdi, smooth: true, lineStyle: { width: 2.5, color: "#f59e0b" },
+        markLine: {
+          silent: true, symbol: "none", label: { color: "#e2e8f0", fontSize: 10 },
+          data: [
+            { yAxis: 100, name: "加仓线100(超卖买区)", lineStyle: { color: "#ef4444", width: 2 } },
+            { yAxis: 0, name: "减仓线0(超买卖区)", lineStyle: { color: "#22c55e", width: 2 } }
+          ]
+        }
+      },
+      { name: "RSI(14)", type: "line", data: tx.series.rsi14, smooth: true, lineStyle: { width: 1.8, color: "#38bdf8", type: "dashed" } }
+    ]
+  });
+}
+
+function initPanel2() {
+  const bf = D.buffett_indicator;
+  document.getElementById("buffettVal").textContent = bf.current_pct + "%";
+  document.getElementById("buffettTrend").textContent = bf.hist_trend_pct + "%";
+  document.getElementById("buffettStd").textContent = "+" + bf.std_above_trend + "σ";
+  document.getElementById("buffettBadge").textContent = bf.status;
+  document.getElementById("buffettPlain").textContent = "💡 " + bf.plain;
+
+  charts.buffett = echarts.init(document.getElementById("chartBuffett"));
+  charts.buffett.setOption({
+    backgroundColor: "transparent",
+    tooltip: { trigger: "axis", valueFormatter: v => v + "%" },
+    grid: { left: 46, right: 24, top: 24, bottom: 26 },
+    xAxis: { type: "category", data: bf.series_years, axisLabel: { color: "#93a3c7" } },
+    yAxis: { type: "value", min: 90, max: 220, axisLabel: { color: "#93a3c7", formatter: "{value}%" }, splitLine: { lineStyle: { color: "#1e293b" } } },
+    series: [{
+      name: "巴菲特指标", type: "line", data: bf.series_values, smooth: true,
+      lineStyle: { width: 3, color: "#f87171" }, areaStyle: { color: "rgba(248,113,113,0.12)" },
+      markLine: {
+        silent: true, symbol: "none", label: { color: "#cbd5e1", fontSize: 10 },
+        data: [
+          { yAxis: 140, name: "历史合理上沿140%", lineStyle: { color: "#38bdf8", type: "dashed" } },
+          { yAxis: 175, name: "警戒线175%", lineStyle: { color: "#ef4444", type: "dashed" } }
+        ]
+      }
+    }]
+  });
+
+  renderIndexCards();
+  charts.idxDetail = echarts.init(document.getElementById("chartIndexDetail"));
+  renderIndexDetail(selectedIdxId);
+}
+
+function renderIndexCards() {
+  document.getElementById("indexCards").innerHTML = D.indices.map(idx => `
+    <div class="idx-card ${idx.id === selectedIdxId ? "selected" : ""}" onclick="selectIndex('${idx.id}')">
+      <div class="idx-top">
+        <b style="font-size:13.5px;">${idx.name}</b>
+        <span class="badge ${badgeClass(idx.level)}">${idx.action} ${idx.units}份</span>
+      </div>
+      <div class="idx-nums">
+        <span>情绪：<b>${idx.sentiment}</b> (${idx.sentiment_text})</span>
+        <span>顶底：<b>${idx.dingdi}</b></span>
+        <span>温度：<b>${idx.temp !== null ? idx.temp + "%" : "—"}</b></span>
+        <span>溢价差：<b>${idx.erp !== null ? (idx.erp > 0 ? "+" : "") + idx.erp + "%" : "—"}</b></span>
+      </div>
+      ${idx.extra ? `<div style="font-size:11px;color:#7dd3fc;margin-top:6px;">${idx.extra}</div>` : ""}
+    </div>`).join("");
+}
+
+function selectIndex(id) {
+  selectedIdxId = id;
+  renderIndexCards();
+  renderIndexDetail(id);
+}
+
+function renderIndexDetail(id) {
+  const idx = D.indices.find(x => x.id === id);
+  if (!idx) return;
+  document.getElementById("selIdxTitle").textContent = `${idx.name} — 温度与顶底(75,20,15)联动走势`;
+  const b = document.getElementById("selIdxBadge");
+  b.textContent = `${idx.action} ${idx.units}份/${idx.freq} ｜ 情绪 ${idx.sentiment} ｜ 顶底 ${idx.dingdi}`;
+  b.className = "badge " + badgeClass(idx.level);
+  document.getElementById("selIdxPlain").innerHTML = `<b>💡 实操翻译：</b>${idx.plain}`;
+
+  charts.idxDetail.setOption({
+    backgroundColor: "transparent",
+    tooltip: { trigger: "axis" },
+    legend: { textStyle: { color: "#93a3c7" }, top: 0 },
+    grid: { left: 44, right: 44, top: 34, bottom: 28 },
+    xAxis: { type: "category", data: idx.series.dates, axisLabel: { color: "#93a3c7" } },
+    yAxis: { type: "value", min: -5, max: 115, axisLabel: { color: "#93a3c7" }, splitLine: { lineStyle: { color: "#1e293b" } } },
+    series: [
+      { name: "市场温度 / 情绪(%)", type: "line", data: idx.series.temp, smooth: true, lineStyle: { width: 2.5, color: "#38bdf8" } },
+      {
+        name: "顶底线(75,20,15)", type: "line", data: idx.series.dingdi, smooth: true, lineStyle: { width: 2.5, color: "#f59e0b" },
+        markLine: {
+          silent: true, symbol: "none", label: { color: "#cbd5e1", fontSize: 10 },
+          data: [
+            { yAxis: 100, name: "加仓线100", lineStyle: { color: "#ef4444", type: "dashed" } },
+            { yAxis: 0, name: "减仓线0", lineStyle: { color: "#22c55e", type: "dashed" } }
+          ]
+        }
+      }
+    ]
+  });
+}
+
+function initPanel3() {
+  document.getElementById("cyclicalTbody").innerHTML = D.cyclical_stocks.map(s => `
+    <tr>
+      <td><b>${s.name}</b><br/><span style="font-size:11px;color:var(--muted);">${s.code} · ${s.sector}</span></td>
+      <td><b>${s.price}</b></td>
+      <td>PB ${s.pb}<br/><span style="font-size:11px;color:#7dd3fc;">近5年 ${s.pb_pct}% 分位</span></td>
+      <td>${s.div_yield}%</td>
+      <td>顶底 <b>${s.dingdi}</b><br/><span style="font-size:11px;color:var(--muted);">RSI ${s.rsi14}</span></td>
+      <td style="max-width:290px;font-size:12px;">${s.spot_anchor}<div style="color:var(--muted);margin-top:3px;">${s.plain}</div></td>
+      <td><span class="badge ${badgeClass(s.level)}">${s.signal}</span></td>
+    </tr>`).join("");
+
+  document.getElementById("dividendCards").innerHTML = D.dividend_stocks.map(s => {
+    const pct = Math.max(0, Math.min(100, (s.div_yield / 9) * 100));
+    const col = s.div_yield < s.target_low ? "#ef4444" : s.div_yield >= s.target_high ? "#22c55e" : "#38bdf8";
+    return `
+      <div class="metric-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div><b>${s.name}</b> <span style="font-size:12px;color:var(--muted);">${s.code} · ${s.sector}</span></div>
+          <span class="badge ${badgeClass(s.level)}">${s.signal}</span>
+        </div>
+        <div style="display:flex;gap:18px;margin-top:8px;font-size:13px;">
+          <span>现价：<b>${s.price}</b></span>
+          <span>股息率：<b style="color:${col};font-size:16px;">${s.div_yield}%</b></span>
+          <span>顶底：<b>${s.dingdi}</b></span>
+          <span>RSI：<b>${s.rsi14}</b></span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${col};"></div></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:3px;">警戒线 &lt;${s.target_low}% ｜ 舒适吃息区 ≥${s.target_high}%</div>
+        <div class="m-plain" style="color:#cbd5f5;">${s.plain}</div>
+      </div>`;
+  }).join("");
+}
+
+function getLocalPortfolio() {
+  try {
+    const raw = localStorage.getItem("my_private_portfolio_v1");
+    if (raw) return { data: JSON.parse(raw), isCustom: true };
+  } catch (e) {}
+  return {
+    data: { drawdown_pct: -9.9, holdings: D.portfolio_defaults.demo_holdings },
+    isCustom: false
+  };
+}
+
+function initPanel4() {
+  charts.portPie = echarts.init(document.getElementById("chartPortPie"));
+  renderPortfolioSection();
+
+  document.getElementById("corrTbody").innerHTML = D.correlations.map(c => `
+    <tr>
+      <td><b>${c.asset}</b></td>
+      <td>${c.dxy}</td>
+      <td>${c.us10y}</td>
+      <td>${c.alu_coal}</td>
+      <td>${c.vix}</td>
+      <td style="font-size:12px;color:#cbd5f5;">${c.tip}</td>
+    </tr>`).join("");
+}
+
+function renderPortfolioSection() {
+  const { data, isCustom } = getLocalPortfolio();
+  const cfg = D.portfolio_defaults;
+  document.getElementById("portModeBadge").textContent = isCustom ? "🔒 已载入本机私有持仓" : "示例比例模式（可修改）";
+  document.getElementById("curDdInput").value = data.drawdown_pct;
+  document.getElementById("portJsonBox").value = JSON.stringify(data.holdings, null, 2);
+
+  const txWeight = data.holdings.filter(h => h.bucket.includes("腾讯")).reduce((a, b) => a + b.weight_pct, 0);
+  const cnWeight = data.holdings.filter(h => h.market.includes("CN") || h.market.includes("HK")).reduce((a, b) => a + b.weight_pct, 0);
+  const cashWeight = data.holdings.filter(h => h.bucket.includes("防守") || h.bucket.includes("现金")).reduce((a, b) => a + b.weight_pct, 0);
+  const dd = data.drawdown_pct;
+
+  const alerts = [
+    {
+      title: "总回撤告警 (阈值 -6%)", val: dd.toFixed(1) + "%",
+      level: dd <= cfg.drawdown_alert_pct ? "danger" : "good",
+      msg: dd <= cfg.drawdown_alert_pct ? "⚠️ 已跨越 -6% 告警线！停手别乱加仓、先清边缘碎仓。" : "✅ 回撤处于可控区间。"
+    },
+    {
+      title: `腾讯单一占比 (上限 ${cfg.max_single_stock_pct}%)`, val: txWeight.toFixed(1) + "%",
+      level: txWeight > cfg.max_single_stock_pct ? "danger" : "good",
+      msg: txWeight > cfg.max_single_stock_pct ? "⚠️ 叠加工作收入风险过高，去面板①盯减持窗口！" : "✅ 单一公司集中度健康。"
+    },
+    {
+      title: `中国资产敞口 (上限 ${cfg.max_china_pct}%)`, val: cnWeight.toFixed(1) + "%",
+      level: cnWeight > cfg.max_china_pct ? "warn" : "good",
+      msg: cnWeight > cfg.max_china_pct ? "🟡 过于依赖单一市场与美元周期，逐步增配嘉信美股。" : "✅ 跨区域分散达标。"
+    },
+    {
+      title: `短债+现金防线 (下限 ${cfg.min_cash_bond_pct}%)`, val: cashWeight.toFixed(1) + "%",
+      level: cashWeight < cfg.min_cash_bond_pct ? "warn" : "good",
+      msg: cashWeight < cfg.min_cash_bond_pct ? "🟡 弹药偏少，清掉杂草后先留 SGOV/货基，嘉信务必 100% 零杠杆！" : "✅ 现金安全垫充足。"
+    }
+  ];
+
+  document.getElementById("portAlerts").innerHTML = alerts.map(a => `
+    <div class="metric-card">
+      <div style="font-size:12px;color:var(--muted);">${a.title}</div>
+      <div class="m-val" style="color:${a.level === "danger" ? "#f87171" : a.level === "warn" ? "#fbbf24" : "#4ade80"}">${a.val}</div>
+      <div class="m-plain" style="color:#cbd5f5;">${a.msg}</div>
+    </div>`).join("");
+
+  charts.portPie.setOption({
+    backgroundColor: "transparent",
+    tooltip: { trigger: "item", formatter: "{b}: {c}%" },
+    legend: { bottom: 0, textStyle: { color: "#93a3c7", fontSize: 11 } },
+    series: [{
+      type: "pie", radius: ["42%", "70%"], center: ["50%", "44%"],
+      itemStyle: { borderRadius: 6, borderColor: "#131a2e", borderWidth: 2 },
+      label: { color: "#e6ecff", formatter: "{b}\n{c}%", fontSize: 11 },
+      data: data.holdings.map(h => ({ name: h.bucket, value: h.weight_pct }))
+    }]
+  });
+}
+
+function saveLocalPortfolio() {
+  try {
+    const holdings = JSON.parse(document.getElementById("portJsonBox").value);
+    const dd = parseFloat(document.getElementById("curDdInput").value) || 0;
+    localStorage.setItem("my_private_portfolio_v1", JSON.stringify({ drawdown_pct: dd, holdings }));
+    renderPortfolioSection();
+    alert("✅ 已保存到你当前浏览器本地存储（不会上传任何服务器）！");
+  } catch (e) {
+    alert("❌ JSON 格式有误，请检查括号或逗号：" + e.message);
+  }
+}
+
+function resetLocalPortfolio() {
+  localStorage.removeItem("my_private_portfolio_v1");
+  renderPortfolioSection();
+}
+
+function initGlossary() {
+  document.getElementById("glossaryList").innerHTML = D.glossary.map(g => `
+    <div class="gloss-item">
+      <h4><span>${g.term}</span><span class="badge b-neutral">${g.level}</span></h4>
+      <p>${g.plain}</p>
+    </div>`).join("");
+}
+
+function toggleGlossary(open) {
+  document.getElementById("glossaryDrawer").classList.toggle("open", open);
+  document.getElementById("drawerBackdrop").classList.toggle("open", open);
+}
+
+function switchTab(id) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
+  document.querySelectorAll(".panel-section").forEach(s => s.classList.toggle("active", s.id === id));
+  setTimeout(() => Object.values(charts).forEach(c => c && c.resize()), 60);
+}
+
+window.addEventListener("resize", () => Object.values(charts).forEach(c => c && c.resize()));
+
+initHeaderAndLiquidity();
+initTencentPanel();
+initPanel2();
+initPanel3();
+initPanel4();
+initGlossary();
+</script>
+</body>
+</html>
