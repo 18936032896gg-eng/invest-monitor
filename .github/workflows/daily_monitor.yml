@@ -24,9 +24,12 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Run daily monitor update & WeCom alert
+      - name: Run daily monitor update & push alerts
         env:
-          # 在 GitHub 仓库 Settings -> Secrets -> Actions 里添加 WECOM_WEBHOOK（绝不写进代码）
+          # iPhone Bark 推送地址（支持多个设备用英文逗号分隔，可分享给家人）
+          BARK_URLS: ${{ secrets.BARK_URLS }}
+          BARK_URL: ${{ secrets.BARK_URL }}
+          # 可选：企业微信群机器人 Webhook
           WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
         run: python scripts/update_monitor.py
 
