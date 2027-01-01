@@ -1,8 +1,8 @@
 // 自动生成的公开市场监测快照（V2 引擎，不含任何个人持仓隐私数据）
-// 自动更新于：2027-01-01 10:30 (北京时间)
+// 自动更新于：2027-01-01 10:46 (北京时间)
 window.MONITOR_DATA = {
   "meta": {
-    "updated_at": "2027-01-01 10:30 (北京时间)",
+    "updated_at": "2027-01-01 10:46 (北京时间)",
     "mode": "V2 自动化联动引擎（流动性刹车 + 右侧确认 + 切换降噪）",
     "data_note": "当前曲线基于 2026-12-31 实测估值分位/P10/P25/P50/P75/P90/顶底分数与宏观快照生成；执行 update_monitor.py 可自动拉取每日最新真实历史序列。"
   },
@@ -353,7 +353,7 @@ window.MONITOR_DATA = {
       "id": "spy",
       "name": "标普500 (VOO/SPY)",
       "market": "US",
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "action": "普通",
       "units": 1,
       "freq": "每周",
@@ -367,7 +367,7 @@ window.MONITOR_DATA = {
       "pb": 5.4,
       "pb_pct": 93,
       "erp": -0.64,
-      "dingdi": 67.4,
+      "dingdi": 67.3,
       "dingdi_text": "中性",
       "plain": "盈利强撑住 PE，但 PB 93% + 巴菲特指标高位 + 股债风险溢价 -0.61%（美股盈利收益率不如 5% 美债），当前嘉信只按常规 1 份小额定投，绝不追高。",
       "series": {
@@ -411,19 +411,19 @@ window.MONITOR_DATA = {
           62,
           55,
           86,
-          67.4
+          67.3
         ]
       },
       "raw_units": 1,
       "brake_note": "",
-      "rsi14": 50.8,
+      "rsi14": 47.5,
       "tech_phase": {
         "phase": "中性震荡",
         "phase_level": "neutral",
         "phase_code": "NEUTRAL",
-        "ma10": 728.2,
-        "ma20": 722.66,
-        "above_ma10": true,
+        "ma10": 730.92,
+        "ma20": 721.89,
+        "above_ma10": false,
         "above_ma20": true
       }
     },
@@ -431,7 +431,7 @@ window.MONITOR_DATA = {
       "id": "qqq",
       "name": "纳斯达克100 (QQQ)",
       "market": "US",
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "action": "普通",
       "units": 1,
       "freq": "每周",
@@ -445,7 +445,7 @@ window.MONITOR_DATA = {
       "pb": 9.2,
       "pb_pct": 70,
       "erp": -1.18,
-      "dingdi": 68.9,
+      "dingdi": 68.6,
       "dingdi_text": "中性",
       "plain": "AI 硬件长约需求仍硬（微明 B200 一年期合约新高），但对 US10Y 利率和科技巨头 CDS（ORCL 350bp / AVGO 165bp）最敏感。嘉信同样常规 1 份，等大跌恐慌再动用 SGOV。",
       "series": {
@@ -489,18 +489,18 @@ window.MONITOR_DATA = {
           68,
           61,
           88,
-          68.9
+          68.6
         ]
       },
       "raw_units": 1,
       "brake_note": "",
-      "rsi14": 51.9,
+      "rsi14": 48.9,
       "tech_phase": {
         "phase": "中性震荡",
         "phase_level": "neutral",
         "phase_code": "NEUTRAL",
-        "ma10": 671.25,
-        "ma20": 659.22,
+        "ma10": 673.61,
+        "ma20": 659.03,
         "above_ma10": false,
         "above_ma20": true
       }
@@ -836,7 +836,7 @@ window.MONITOR_DATA = {
       "pb": null,
       "pb_pct": null,
       "erp": null,
-      "dingdi": 90.3,
+      "dingdi": 90.2,
       "dingdi_text": "偏低关注",
       "extra": "Pi周期正常 ｜ 顶部指标 0/30 安全",
       "plain": "⚠️ 视角分歧：同事系统给到全场最高 3 份强力定投；但微明提醒盯防加密财库（MSTR/Tether）尾部风险，仅可作小仓位高弹性观察。",
@@ -881,18 +881,18 @@ window.MONITOR_DATA = {
           88,
           96,
           103,
-          90.3
+          90.2
         ]
       },
       "raw_units": 3,
       "brake_note": "",
-      "rsi14": 48.0,
+      "rsi14": 48.1,
       "tech_phase": {
         "phase": "✅ 右侧企稳买点(站MA10)",
         "phase_level": "good",
         "phase_code": "BUY_CONFIRMED",
-        "ma10": 48867.14,
-        "ma20": 47334.58,
+        "ma10": 48869.53,
+        "ma20": 47335.78,
         "above_ma10": true,
         "above_ma20": true
       }
