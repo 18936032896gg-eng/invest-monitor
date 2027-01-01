@@ -1,8 +1,8 @@
 // 自动生成的公开市场监测快照（V2 引擎，不含任何个人持仓隐私数据）
-// 自动更新于：2027-01-01 10:47 (北京时间)
+// 自动更新于：2027-01-01 14:24 (北京时间)
 window.MONITOR_DATA = {
   "meta": {
-    "updated_at": "2027-01-01 10:47 (北京时间)",
+    "updated_at": "2027-01-01 14:24 (北京时间)",
     "mode": "V2 自动化联动引擎（流动性刹车 + 右侧确认 + 切换降噪）",
     "data_note": "当前曲线基于 2026-12-31 实测估值分位/P10/P25/P50/P75/P90/顶底分数与宏观快照生成；执行 update_monitor.py 可自动拉取每日最新真实历史序列。"
   },
@@ -21,7 +21,7 @@ window.MONITOR_DATA = {
         "id": "dxy",
         "name": "美元指数 (DXY)",
         "ticker": "DX-Y.NYB",
-        "value": 107.45,
+        "value": 107.44,
         "unit": "",
         "weight_tag": "核心权重 40%",
         "status": "MA20上方 (MA20:105.9)",
@@ -85,13 +85,13 @@ window.MONITOR_DATA = {
       },
       {
         "name": "伦敦金 XAU",
-        "value": "$3,589/oz",
+        "value": "$3,597/oz",
         "note": "同事恐贪 22 升档进攻 vs 微明短线偏弱（分歧）",
         "trend": "warn"
       },
       {
         "name": "WTI 原油",
-        "value": "$80.64/桶",
+        "value": "$80.87/桶",
         "note": "中东停火预期压制油价，紧盯美伊擦枪走火",
         "trend": "neutral"
       },
@@ -144,9 +144,9 @@ window.MONITOR_DATA = {
       "status": "极度低估"
     },
     "shareholder_yield": {
-      "dividend": 1.5,
+      "dividend": 1.52,
       "buyback": 2.8,
-      "total": 4.3,
+      "total": 4.32,
       "note": "回购注销 + 分红构成的真实股东总回报，比纯 PB 更能反映互联网现金牛底盘"
     },
     "dingdi": {
@@ -886,13 +886,13 @@ window.MONITOR_DATA = {
       },
       "raw_units": 3,
       "brake_note": "",
-      "rsi14": 48.1,
+      "rsi14": 48.2,
       "tech_phase": {
         "phase": "✅ 右侧企稳买点(站MA10)",
         "phase_level": "good",
         "phase_code": "BUY_CONFIRMED",
-        "ma10": 48868.87,
-        "ma20": 47335.45,
+        "ma10": 48873.12,
+        "ma20": 47337.57,
         "above_ma10": true,
         "above_ma20": true
       }
@@ -907,7 +907,7 @@ window.MONITOR_DATA = {
       "yardstick": "PB 分位 + 沪铝/动力煤双现货",
       "pb": 1.56,
       "pb_pct": 32,
-      "div_yield": 3.86,
+      "div_yield": 3.78,
       "dingdi": 103.7,
       "rsi14": 44.8,
       "spot_anchor": "铝价 1.91万（刹车线 1.8万）+ 煤价 1,128 强托底",
@@ -932,7 +932,7 @@ window.MONITOR_DATA = {
       "yardstick": "PB 分位 + 铝社库 + 分红意愿",
       "pb": 1.64,
       "pb_pct": 48,
-      "div_yield": 9.13,
+      "div_yield": 8.9,
       "dingdi": 105.7,
       "rsi14": 41.8,
       "spot_anchor": "Mysteel社库 39.3万吨（低位去库）；公司100亿买理财分红意愿偏弱",
@@ -957,7 +957,7 @@ window.MONITOR_DATA = {
       "yardstick": "PB 分位 + 金价/铜关税政策",
       "pb": 2.82,
       "pb_pct": 55,
-      "div_yield": 3.72,
+      "div_yield": 3.49,
       "dingdi": 86.7,
       "rsi14": 58.5,
       "spot_anchor": "微明看空黄金短线 + 特朗普2027对精炼铜征15%税",
@@ -982,7 +982,7 @@ window.MONITOR_DATA = {
       "yardstick": "PB + 喷吹煤价 + 山西月产",
       "pb": 0.8,
       "pb_pct": 18,
-      "div_yield": 1.48,
+      "div_yield": 1.47,
       "dingdi": 95.5,
       "rsi14": 46.5,
       "spot_anchor": "喷吹 1,270元 弱于动力煤 1,128元；鹿鼎公 12-30 认错买喷吹",
@@ -1007,7 +1007,7 @@ window.MONITOR_DATA = {
       "yardstick": "PB + 动力煤 CCI5500 + 山西月产",
       "pb": 1.3,
       "pb_pct": 25,
-      "div_yield": 3.18,
+      "div_yield": 3.16,
       "dingdi": 85.9,
       "rsi14": 54.5,
       "spot_anchor": "CCI 5500 涨至 1,128；山西月产 8,551万（未达 9,000万门槛）",
@@ -1031,7 +1031,7 @@ window.MONITOR_DATA = {
       "name": "华能国际电力",
       "sector": "纯火电（强周期）",
       "price": 6.47,
-      "div_yield": 7.13,
+      "div_yield": 7.03,
       "target_low": 5.0,
       "target_high": 6.5,
       "pb_pct": 78,
@@ -1056,7 +1056,7 @@ window.MONITOR_DATA = {
       "name": "中国电信",
       "sector": "电信运营商",
       "price": 4.72,
-      "div_yield": 6.09,
+      "div_yield": 6.14,
       "target_low": 5.0,
       "target_high": 6.5,
       "pb_pct": 52,
@@ -1081,7 +1081,7 @@ window.MONITOR_DATA = {
       "name": "中国移动",
       "sector": "电信运营商",
       "price": 80.25,
-      "div_yield": 6.72,
+      "div_yield": 6.75,
       "target_low": 5.0,
       "target_high": 6.5,
       "pb_pct": 58,
@@ -1106,7 +1106,7 @@ window.MONITOR_DATA = {
       "name": "中国海洋石油",
       "sector": "上游油气",
       "price": 22.3,
-      "div_yield": 6.64,
+      "div_yield": 6.68,
       "target_low": 5.5,
       "target_high": 7.5,
       "pb_pct": 62,
