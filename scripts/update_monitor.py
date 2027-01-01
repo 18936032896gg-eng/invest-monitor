@@ -403,6 +403,7 @@ def save_snapshot(data: Dict[str, Any]) -> None:
 def parse_bark_target(raw_item: str) -> Optional[Tuple[str, str]]:
     """
     兼容用户可能填进 Secret 的各种格式，统一解析为 (server_base, device_key)：
+    - curl -X GET 'https://api.day.app/AbCdEf/这里改成你自己的推送内容'
     - https://api.day.app/AbCdEf/这里改成你自己的推送内容
     - https://api.day.app/AbCdEf
     - api.day.app/AbCdEf/...
@@ -411,21 +412,18 @@ def parse_bark_target(raw_item: str) -> Optional[Tuple[str, str]]:
     u = raw_item.strip().strip('"').strip("'")
     if not u:
         return None
-    # 防止不小心连着键名一起粘进去
     u = re.sub(r"^BARK_URLS?\s*=\s*", "", u, flags=re.I).strip()
-    if u.startswith(("http://", "https://")):
-        m = re.match(r"^(https?://[^/]+)/([^/?#]+)", u)
-        if m:
-            return m.group(1).rstrip("/"), m.group(2).strip()
-    elif "/" in u:
-        # 例如 api.day.app/AbCdEf/...
-        parts = [p for p in u.split("/") if p]
-        if len(parts) >= 2 and "." in parts[0]:
-            return "https://" + parts[0], parts[1]
-        return "https://api.day.app", parts[0]
-    else:
-        return "https://api.day.app", u
-    return None
+    # 优先从任意文本（包括整段 curl 命令）中提取 https://.../KEY
+    m = re.search(r"(https?://[^/\s'\"]+)/([^/\s'\"?#]+)", u)
+    if m:
+        return m.group(1).rstrip("/"), m.group(2).strip()
+    if "/" in u:
+        parts = [p for p in re.split(r"[\s/]+", u) if p]
+        for idx, p in enumerate(parts):
+            if "." in p and idx + 1 < len(parts):
+                return "https://" + p.strip("'\""), parts[idx + 1].strip("'\"")
+        return "https://api.day.app", parts[0].strip("'\"")
+    return "https://api.day.app", u
 
 
 def send_bark_alert(data: Dict[str, Any], changes: List[str], alerts: List[str]) -> None:
