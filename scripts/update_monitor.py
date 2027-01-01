@@ -401,7 +401,10 @@ def save_snapshot(data: Dict[str, Any]) -> None:
 # ==========================================
 
 def normalize_bark_endpoint(raw_url: str) -> str:
-    u = raw_url.strip()
+    u = raw_url.strip().strip('"').strip("'")
+    if not u.startswith(("http://", "https://")):
+        # 如果用户直接填了纯 Bark Key（未带域名），自动补全官方服务器前缀
+        u = "https://api.day.app/" + u.lstrip("/")
     m = re.match(r"^(https?://[^/]+/[^/?#]+)", u)
     return (m.group(1).rstrip("/") + "/") if m else (u.rstrip("/") + "/")
 
@@ -417,10 +420,15 @@ def send_bark_alert(data: Dict[str, Any], changes: List[str], alerts: List[str])
     bf = data["buffett_indicator"]
     tx = data["tencent"]
     has_change = len(changes) > 0
+    is_manual = os.environ.get("GITHUB_EVENT_NAME", "") == "workflow_dispatch"
 
     if has_change:
         title = f"🆕 状态切换({len(changes)}) | 流动性{liq['score']} | DXY {liq['items'][0]['value']}"
         level = "timeSensitive"
+        sound = "minuet"
+    elif is_manual:
+        title = f"🧭 投资早报(测试送达) | 流动性{liq['score']} | DXY {liq['items'][0]['value']}"
+        level = "active"
         sound = "minuet"
     else:
         title = f"🧭 例行早报(无切换) | 流动性{liq['score']} | DXY {liq['items'][0]['value']}"
