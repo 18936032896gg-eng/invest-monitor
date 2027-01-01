@@ -71,7 +71,8 @@
     .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    @media (max-width: 1024px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+    .grid-port { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 1.55fr); gap: 14px; align-items: start; }
+    @media (max-width: 1024px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } .grid-3 { grid-template-columns: repeat(2, 1fr); } .grid-port { grid-template-columns: 1fr; } }
     @media (max-width: 680px) { .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; } }
 
     /* Liquidity Hero */
@@ -191,11 +192,18 @@
     .gloss-item p { font-size: 12.5px; color: #cbd5f5; }
 
     /* Local portfolio editor */
-    textarea.json-box {
-      width: 100%; min-height: 120px; background: #0b1020; color: #e2e8f0;
-      border: 1px solid var(--border); border-radius: 8px; padding: 10px;
-      font-family: Consolas, monospace; font-size: 12px;
+    .port-input, .port-select {
+      width: 100%; background: #0b1020; color: #e2e8f0;
+      border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px;
+      font-size: 12.5px; font-family: inherit;
     }
+    .port-input:focus, .port-select:focus { outline: none; border-color: var(--accent); }
+    .port-table th, .port-table td { padding: 6px 6px; vertical-align: middle; }
+    .btn-del {
+      background: rgba(239,68,68,.12); color: #f87171; border: 1px solid rgba(239,68,68,.3);
+      border-radius: 6px; padding: 4px 8px; cursor: pointer; font-size: 12px;
+    }
+    .btn-del:hover { background: rgba(239,68,68,.25); }
     .footer-note { text-align: center; font-size: 12px; color: var(--muted); margin-top: 28px; }
   </style>
 </head>
@@ -209,7 +217,7 @@
     </div>
     <div class="top-actions">
       <button class="btn btn-primary" onclick="toggleGlossary(true)">📖 小白指标词典（大白话）</button>
-      <button class="btn" onclick="switchTab('panel4')">🔒 我的私有持仓体检</button>
+      <button class="btn" onclick="switchTab('panel4', true)">🔒 我的私有持仓体检</button>
     </div>
   </header>
 
@@ -404,37 +412,64 @@
     <!-- ==================== PANEL 4: PORTFOLIO & CORRELATION ==================== -->
     <section id="panel4" class="panel-section">
       <div class="explainer" style="margin-top:0;margin-bottom:14px;border-color:rgba(34,197,94,.4);background:rgba(34,197,94,.08);color:#dcfce7;">
-        <b>🔒 100% 本地隐私隔离设计：</b> 本网页的公开数据文件 <code>snapshot.js</code> <b>不包含你的任何真实持仓金额</b>。下方持仓数据仅保存在<b>你当前电脑的浏览器 <code>localStorage</code></b> 中，刷新不丢失，且绝不上传任何服务器。
+        <b>🔒 100% 本地隐私隔离设计：</b> 为保护隐私，公开页面默认只展示<b>脱敏示例比例</b>（<code>snapshot.js</code> 绝不包含你的真实持仓金额）。你在下方表格修改并点「保存到本机」后，数据只存在<b>当前设备的浏览器本地（<code>localStorage</code>）</b>，刷新不丢失且绝不上云。想把电脑填好的配置同步到手机，点「导入/导出同步码」复制粘贴即可。
       </div>
 
       <div class="grid-4" id="portAlerts" style="margin-bottom:14px;"></div>
 
-      <div class="grid-2" style="margin-bottom:14px;">
+      <div class="grid-port" style="margin-bottom:14px;">
         <div class="card">
           <div class="card-title">
             <span>📊 当前组合结构分布（本地实时计算）</span>
             <span class="badge b-neutral" id="portModeBadge">示例比例模式</span>
           </div>
           <div id="chartPortPie" class="chart-box"></div>
+          <div id="portTotalLine" style="text-align:center;font-size:12.5px;color:var(--muted);margin-top:6px;"></div>
         </div>
 
         <div class="card">
-          <div class="card-title">
-            <span>🛠️ 本地持仓配置（纯本机浏览器存储）</span>
-            <div style="display:flex;gap:6px;">
-              <button class="btn" style="padding:4px 10px;font-size:12px;" onclick="saveLocalPortfolio()">保存并重算</button>
-              <button class="btn" style="padding:4px 10px;font-size:12px;" onclick="resetLocalPortfolio()">恢复示例</button>
+          <div class="card-title" style="flex-wrap:wrap;">
+            <span>🛠️ 我的持仓配置表（直接填数字，纯本机存储）</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-primary" style="padding:5px 11px;font-size:12px;" onclick="saveLocalPortfolio()">💾 保存到本机</button>
+              <button class="btn" style="padding:5px 10px;font-size:12px;" onclick="addHoldingRow()">＋ 添加一行</button>
+              <button class="btn" style="padding:5px 10px;font-size:12px;" onclick="openPortSync()">📱 同步到手机</button>
+              <button class="btn" style="padding:5px 10px;font-size:12px;" onclick="resetLocalPortfolio()">↺ 恢复示例</button>
             </div>
           </div>
-          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">
-            你可以在下面直接修改各项 <code>weight_pct</code>（占比%）或你自己的 <code>drawdown_pct</code>（当前总回撤%），点“保存并重算”立即刷新左侧图表和红灯告警：
+
+          <div class="ctrl-item" style="margin-bottom:10px;flex-wrap:wrap;">
+            <span>当前总回撤(%)：</span>
+            <input type="number" id="curDdInput" step="0.1" value="-9.9" oninput="previewPortfolioFromTable()" style="width:82px;background:#0b1020;color:#fff;border:1px solid var(--border);border-radius:6px;padding:5px 8px;" />
+            <span style="font-size:12px;color:var(--muted);">（同事告警线：-6% ｜ 负数为回撤，如 -9.9）</span>
           </div>
-          <div class="ctrl-item" style="margin-bottom:8px;">
-            <span>当前组合回撤(%)：</span>
-            <input type="number" id="curDdInput" step="0.1" value="-9.9" style="width:80px;background:#0b1020;color:#fff;border:1px solid var(--border);border-radius:6px;padding:4px 8px;" />
-            <span style="font-size:12px;color:var(--muted);">（同事回撤告警线：-6% ｜ 同事当前：-7.14%）</span>
+
+          <div style="overflow-x:auto;">
+            <table class="port-table">
+              <thead>
+                <tr>
+                  <th style="width:19%;">资产大类</th>
+                  <th style="width:35%;">包含标的/备注</th>
+                  <th style="width:20%;">市场</th>
+                  <th style="width:16%;">占比(%)</th>
+                  <th style="width:10%;text-align:center;">删</th>
+                </tr>
+              </thead>
+              <tbody id="portEditTbody"></tbody>
+            </table>
           </div>
-          <textarea id="portJsonBox" class="json-box"></textarea>
+
+          <div id="portSyncBox" style="display:none;margin-top:10px;padding:10px;background:#0b1020;border:1px solid var(--border);border-radius:8px;">
+            <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">
+              📋 <b>电脑 ↔ 手机私密迁移</b>：复制下面这段同步码发给自己（如微信文件传输助手），在另一台设备打开本页粘贴后点「从同步码导入」即可，全程不经过服务器：
+            </div>
+            <textarea id="portSyncText" style="width:100%;min-height:68px;background:#131a2e;color:#cbd5f5;border:1px solid var(--border);border-radius:6px;padding:6px;font-family:Consolas,monospace;font-size:11px;"></textarea>
+            <div style="display:flex;gap:8px;margin-top:6px;">
+              <button class="btn" style="padding:4px 10px;font-size:12px;" onclick="copyPortSync()">一键复制</button>
+              <button class="btn btn-primary" style="padding:4px 10px;font-size:12px;" onclick="importPortSync()">从同步码导入</button>
+              <button class="btn" style="padding:4px 10px;font-size:12px;" onclick="document.getElementById('portSyncBox').style.display='none'">收起</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -752,12 +787,13 @@ function initPanel2() {
   document.getElementById("buffettPlain").textContent = "💡 " + bf.plain;
 
   charts.buffett = echarts.init(document.getElementById("chartBuffett"));
+  const bfMax = Math.max(250, Math.ceil((Math.max(...bf.series_values, bf.current_pct) + 15) / 10) * 10);
   charts.buffett.setOption({
     backgroundColor: "transparent",
     tooltip: { trigger: "axis", valueFormatter: v => v + "%" },
     grid: { left: 46, right: 24, top: 24, bottom: 26 },
     xAxis: { type: "category", data: bf.series_years, axisLabel: { color: "#93a3c7" } },
-    yAxis: { type: "value", min: 90, max: 220, axisLabel: { color: "#93a3c7", formatter: "{value}%" }, splitLine: { lineStyle: { color: "#1e293b" } } },
+    yAxis: { type: "value", min: 90, max: bfMax, axisLabel: { color: "#93a3c7", formatter: "{value}%" }, splitLine: { lineStyle: { color: "#1e293b" } } },
     series: [{
       name: "巴菲特指标", type: "line", data: bf.series_values, smooth: true,
       lineStyle: { width: 3, color: "#f87171" }, areaStyle: { color: "rgba(248,113,113,0.12)" },
@@ -902,17 +938,98 @@ function initPanel4() {
     </tr>`).join("");
 }
 
+function isCashBucket(h) {
+  const b = (h.bucket || "") + " " + (h.name || "");
+  return h.market === "CASH" || h.code === "CASH_BOND" || /弹药|短债|现金|SGOV|货基/i.test(b);
+}
+
+function escapeHtml(str) {
+  return String(str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function renderPortEditRows(holdings) {
+  const marketOpts = [
+    { v: "HK", l: "HK 港股" },
+    { v: "CN", l: "CN A股" },
+    { v: "CN/HK", l: "CN/HK 港A" },
+    { v: "US", l: "US 美股" },
+    { v: "CASH", l: "CASH 短债/现金" },
+    { v: "US/CN", l: "US/CN 短债现金" },
+    { v: "CN/HK/US", l: "CN/HK/US 混合" }
+  ];
+  document.getElementById("portEditTbody").innerHTML = holdings.map((h, idx) => {
+    const opts = marketOpts.map(o => `<option value="${o.v}" ${h.market === o.v ? "selected" : ""}>${o.l}</option>`).join("");
+    const extraOpt = marketOpts.some(o => o.v === h.market) ? "" : `<option value="${escapeHtml(h.market)}" selected>${escapeHtml(h.market)}</option>`;
+    return `
+      <tr data-row="${idx}">
+        <td><input class="port-input p-bucket" value="${escapeHtml(h.bucket)}" oninput="previewPortfolioFromTable()" placeholder="如: 腾讯" /></td>
+        <td><input class="port-input p-name" value="${escapeHtml(h.name)}" oninput="previewPortfolioFromTable()" placeholder="标的备注" /></td>
+        <td><select class="port-select p-market" onchange="previewPortfolioFromTable()">${opts}${extraOpt}</select></td>
+        <td><input class="port-input p-weight" type="number" step="0.1" min="0" max="100" value="${Number(h.weight_pct || 0)}" oninput="previewPortfolioFromTable()" /></td>
+        <td style="text-align:center;"><button class="btn-del" onclick="deleteHoldingRow(this)" title="删除该行">✕</button></td>
+      </tr>`;
+  }).join("");
+}
+
+function readHoldingsFromTable() {
+  const rows = document.querySelectorAll("#portEditTbody tr");
+  const list = [];
+  rows.forEach(tr => {
+    const bucket = tr.querySelector(".p-bucket").value.trim() || "未命名";
+    const name = tr.querySelector(".p-name").value.trim() || bucket;
+    const market = tr.querySelector(".p-market").value;
+    const weight_pct = parseFloat(tr.querySelector(".p-weight").value) || 0;
+    list.push({ bucket, name, market, weight_pct });
+  });
+  return list;
+}
+
+function addHoldingRow() {
+  const list = readHoldingsFromTable();
+  list.push({ bucket: "新增仓位", name: "标的备注", market: "US", weight_pct: 0 });
+  renderPortEditRows(list);
+  previewPortfolioFromTable();
+}
+
+function deleteHoldingRow(btn) {
+  btn.closest("tr").remove();
+  previewPortfolioFromTable();
+}
+
+function previewPortfolioFromTable() {
+  const holdings = readHoldingsFromTable();
+  const dd = parseFloat(document.getElementById("curDdInput").value) || 0;
+  renderPortfolioChartsAndAlerts({ drawdown_pct: dd, holdings }, null);
+}
+
 function renderPortfolioSection() {
   const { data, isCustom } = getLocalPortfolio();
-  const cfg = D.portfolio_defaults;
-  document.getElementById("portModeBadge").textContent = isCustom ? "🔒 已载入本机私有持仓" : "示例比例模式（可修改）";
   document.getElementById("curDdInput").value = data.drawdown_pct;
-  document.getElementById("portJsonBox").value = JSON.stringify(data.holdings, null, 2);
+  renderPortEditRows(data.holdings);
+  renderPortfolioChartsAndAlerts(data, isCustom);
 
-  const txWeight = data.holdings.filter(h => h.bucket.includes("腾讯")).reduce((a, b) => a + b.weight_pct, 0);
-  const cnWeight = data.holdings.filter(h => h.market.includes("CN") || h.market.includes("HK")).reduce((a, b) => a + b.weight_pct, 0);
-  const cashWeight = data.holdings.filter(h => h.bucket.includes("防守") || h.bucket.includes("现金")).reduce((a, b) => a + b.weight_pct, 0);
-  const dd = data.drawdown_pct;
+  // Sync Panel ① Tencent weight slider with saved local portfolio
+  const txW = data.holdings.filter(h => (h.bucket || "").includes("腾讯") || (h.name || "").includes("腾讯")).reduce((a, b) => a + (Number(b.weight_pct) || 0), 0);
+  if (isCustom && txW >= 5 && txW <= 60) {
+    document.getElementById("txWeightSlider").value = txW.toFixed(1);
+    updateTxDecision();
+  }
+}
+
+function renderPortfolioChartsAndAlerts(data, isCustom) {
+  const cfg = D.portfolio_defaults;
+  if (isCustom !== null) {
+    document.getElementById("portModeBadge").textContent = isCustom ? "🔒 已载入本机私有持仓" : "示例比例模式（可修改）";
+  }
+
+  const totalW = data.holdings.reduce((a, b) => a + (Number(b.weight_pct) || 0), 0);
+  const txWeight = data.holdings.filter(h => (h.bucket || "").includes("腾讯") || (h.name || "").includes("腾讯")).reduce((a, b) => a + (Number(b.weight_pct) || 0), 0);
+  const cashWeight = data.holdings.filter(h => isCashBucket(h)).reduce((a, b) => a + (Number(b.weight_pct) || 0), 0);
+  const cnWeight = data.holdings.filter(h => !isCashBucket(h) && ((h.market || "").includes("CN") || (h.market || "").includes("HK"))).reduce((a, b) => a + (Number(b.weight_pct) || 0), 0);
+  const dd = Number(data.drawdown_pct) || 0;
+
+  const totalOk = Math.abs(totalW - 100) <= 1.0;
+  document.getElementById("portTotalLine").innerHTML = `当前录入占比合计：<b style="color:${totalOk ? "#4ade80" : "#fbbf24"};">${totalW.toFixed(1)}%</b>${totalOk ? "（比例完整）" : "（建议调整合计至 100%）"}`;
 
   const alerts = [
     {
@@ -926,7 +1043,7 @@ function renderPortfolioSection() {
       msg: txWeight > cfg.max_single_stock_pct ? "⚠️ 叠加工作收入风险过高，去面板①盯减持窗口！" : "✅ 单一公司集中度健康。"
     },
     {
-      title: `中国资产敞口 (上限 ${cfg.max_china_pct}%)`, val: cnWeight.toFixed(1) + "%",
+      title: `中国权益敞口 (上限 ${cfg.max_china_pct}%)`, val: cnWeight.toFixed(1) + "%",
       level: cnWeight > cfg.max_china_pct ? "warn" : "good",
       msg: cnWeight > cfg.max_china_pct ? "🟡 过于依赖单一市场与美元周期，逐步增配嘉信美股。" : "✅ 跨区域分散达标。"
     },
@@ -952,20 +1069,48 @@ function renderPortfolioSection() {
       type: "pie", radius: ["42%", "70%"], center: ["50%", "44%"],
       itemStyle: { borderRadius: 6, borderColor: "#131a2e", borderWidth: 2 },
       label: { color: "#e6ecff", formatter: "{b}\n{c}%", fontSize: 11 },
-      data: data.holdings.map(h => ({ name: h.bucket, value: h.weight_pct }))
+      data: data.holdings.filter(h => (Number(h.weight_pct) || 0) > 0).map(h => ({ name: h.bucket, value: Number(h.weight_pct) }))
     }]
-  });
+  }, true);
 }
 
 function saveLocalPortfolio() {
+  const holdings = readHoldingsFromTable();
+  const dd = parseFloat(document.getElementById("curDdInput").value) || 0;
+  localStorage.setItem("my_private_portfolio_v1", JSON.stringify({ drawdown_pct: dd, holdings }));
+  renderPortfolioSection();
+  alert("✅ 已保存到当前设备浏览器本地（绝不上传服务器），面板①腾讯占比已同步！");
+}
+
+function openPortSync() {
+  const box = document.getElementById("portSyncBox");
+  const holdings = readHoldingsFromTable();
+  const dd = parseFloat(document.getElementById("curDdInput").value) || 0;
+  document.getElementById("portSyncText").value = JSON.stringify({ drawdown_pct: dd, holdings });
+  box.style.display = box.style.display === "none" ? "block" : "none";
+}
+
+function copyPortSync() {
+  const el = document.getElementById("portSyncText");
+  el.select();
+  if (navigator.clipboard) navigator.clipboard.writeText(el.value).catch(() => {});
+  document.execCommand("copy");
+  alert("✅ 同步码已复制！可在手机浏览器打开本页粘贴导入。");
+}
+
+function importPortSync() {
   try {
-    const holdings = JSON.parse(document.getElementById("portJsonBox").value);
-    const dd = parseFloat(document.getElementById("curDdInput").value) || 0;
-    localStorage.setItem("my_private_portfolio_v1", JSON.stringify({ drawdown_pct: dd, holdings }));
+    const parsed = JSON.parse(document.getElementById("portSyncText").value.trim());
+    if (!parsed || !Array.isArray(parsed.holdings)) throw new Error("缺少 holdings 列表");
+    localStorage.setItem("my_private_portfolio_v1", JSON.stringify({
+      drawdown_pct: Number(parsed.drawdown_pct) || 0,
+      holdings: parsed.holdings
+    }));
+    document.getElementById("portSyncBox").style.display = "none";
     renderPortfolioSection();
-    alert("✅ 已保存到你当前浏览器本地存储（不会上传任何服务器）！");
+    alert("✅ 导入成功，已保存到本机浏览器！");
   } catch (e) {
-    alert("❌ JSON 格式有误，请检查括号或逗号：" + e.message);
+    alert("❌ 同步码格式有误：" + e.message);
   }
 }
 
@@ -992,10 +1137,20 @@ function toggleGlossary(open) {
   document.getElementById("drawerBackdrop").classList.toggle("open", open);
 }
 
-function switchTab(id) {
+function switchTab(id, shouldScroll) {
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
   document.querySelectorAll(".panel-section").forEach(s => s.classList.toggle("active", s.id === id));
-  setTimeout(() => Object.values(charts).forEach(c => c && c.resize()), 60);
+  setTimeout(() => {
+    Object.values(charts).forEach(c => c && c.resize());
+    if (shouldScroll) {
+      const tabsEl = document.querySelector(".tabs");
+      const topbarH = (document.querySelector(".topbar") && document.querySelector(".topbar").offsetHeight) || 76;
+      if (tabsEl) {
+        const y = tabsEl.getBoundingClientRect().top + window.scrollY - topbarH - 8;
+        window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+      }
+    }
+  }, 60);
 }
 
 window.addEventListener("resize", () => Object.values(charts).forEach(c => c && c.resize()));
