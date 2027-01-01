@@ -1,14 +1,14 @@
-// 自动生成的公开市场监测快照（不含任何个人持仓隐私数据）
-// 自动更新于：2026-12-31 14:16 (北京时间)
+// 自动生成的公开市场监测快照（V2 引擎，不含任何个人持仓隐私数据）
+// 自动更新于：2027-01-01 10:12 (北京时间)
 window.MONITOR_DATA = {
   "meta": {
-    "updated_at": "2026-12-31 14:16 (北京时间)",
-    "mode": "GitHub Actions 自动更新模式",
+    "updated_at": "2027-01-01 10:12 (北京时间)",
+    "mode": "V2 自动化联动引擎（流动性刹车 + 右侧确认 + 切换降噪）",
     "data_note": "当前曲线基于 2026-12-31 实测估值分位/P10/P25/P50/P75/P90/顶底分数与宏观快照生成；执行 update_monitor.py 可自动拉取每日最新真实历史序列。"
   },
   "liquidity": {
-    "score": 25,
-    "regime": "显著紧缩（逆风控仓、留足短债现金）",
+    "score": 21,
+    "regime": "显著紧缩（逆风刹车、留足短债现金）",
     "regime_level": "danger",
     "weights": {
       "dxy": 0.4,
@@ -21,11 +21,11 @@ window.MONITOR_DATA = {
         "id": "dxy",
         "name": "美元指数 (DXY)",
         "ticker": "DX-Y.NYB",
-        "value": 107.02,
+        "value": 107.45,
         "unit": "",
         "weight_tag": "核心权重 40%",
-        "status": "偏强震荡",
-        "level": "warn",
+        "status": "MA20上方 (MA20:105.9)",
+        "level": "danger",
         "range_low": 95,
         "range_high": 108,
         "plain": "全球流动性的「总水龙头」。美元涨 = 全球抽水，港股（腾讯）、黄金、有色（铜铝）普遍承压；美元跌 = 全球放水，新兴市场与大宗商品顺风。"
@@ -34,7 +34,7 @@ window.MONITOR_DATA = {
         "id": "us10y",
         "name": "10年美债收益率",
         "ticker": "^TNX",
-        "value": 5.056,
+        "value": 5.2,
         "unit": "%",
         "weight_tag": "核心权重 35%",
         "status": "高位警戒(>4.8%)",
@@ -47,7 +47,7 @@ window.MONITOR_DATA = {
         "id": "vix",
         "name": "美股恐慌指数 (VIX)",
         "ticker": "^VIX",
-        "value": 16.82,
+        "value": 17.69,
         "unit": "",
         "weight_tag": "辅助权重 25%",
         "status": "低波平静(<18)",
@@ -60,7 +60,7 @@ window.MONITOR_DATA = {
         "id": "cn10y",
         "name": "中国10年国债",
         "ticker": "CN10Y",
-        "value": 1.75,
+        "value": 1.56,
         "unit": "%",
         "weight_tag": "A/H股债锚",
         "status": "历史低位",
@@ -73,7 +73,7 @@ window.MONITOR_DATA = {
     "commodities": [
       {
         "name": "沪铝 / 无锡A00",
-        "value": "19,080 元/吨",
+        "value": "18,075 元/吨",
         "note": "逼近 1.8万成本刹车线；社库大降至 39.3 万吨",
         "trend": "down_low"
       },
@@ -85,13 +85,13 @@ window.MONITOR_DATA = {
       },
       {
         "name": "伦敦金 XAU",
-        "value": "$3,576/oz",
+        "value": "$3,589/oz",
         "note": "同事恐贪 22 升档进攻 vs 微明短线偏弱（分歧）",
         "trend": "warn"
       },
       {
         "name": "WTI 原油",
-        "value": "$79.39/桶",
+        "value": "$80.64/桶",
         "note": "中东停火预期压制油价，紧盯美伊擦枪走火",
         "trend": "neutral"
       },
@@ -101,17 +101,21 @@ window.MONITOR_DATA = {
         "note": "2028上调至30%，短期扰动紫金矿业内外价差",
         "trend": "warn"
       }
-    ]
+    ],
+    "dxy_ma20": 105.91,
+    "dxy_above_ma20": true,
+    "dxy_trend": "强美元抽水(站稳MA20，开启刹车)",
+    "brake_active": true
   },
   "tencent": {
     "code": "00700.HK",
     "name": "腾讯控股",
-    "price": 350.6,
+    "price": 349.0,
     "currency": "HKD",
     "date": "2026-12-31",
     "pe": {
-      "current": 11.4,
-      "pct": 2,
+      "current": 12.34,
+      "pct": 8,
       "p10": 12.8,
       "p25": 14.3,
       "p50": 17.7,
@@ -120,7 +124,7 @@ window.MONITOR_DATA = {
       "status": "极度低估"
     },
     "pb": {
-      "current": 2.2,
+      "current": 2.22,
       "pct": 0,
       "p10": 3.1,
       "p25": 3.4,
@@ -140,14 +144,14 @@ window.MONITOR_DATA = {
       "status": "极度低估"
     },
     "shareholder_yield": {
-      "dividend": 1.3,
+      "dividend": 1.5,
       "buyback": 2.8,
-      "total": 4.1,
+      "total": 4.3,
       "note": "回购注销 + 分红构成的真实股东总回报，比纯 PB 更能反映互联网现金牛底盘"
     },
     "dingdi": {
-      "current": 89.8,
-      "rsi14": 47.3,
+      "current": 89.9,
+      "rsi14": 46.3,
       "status": "偏低关注"
     },
     "hstech_temp": 1,
@@ -199,7 +203,7 @@ window.MONITOR_DATA = {
         405,
         375,
         358,
-        350.6
+        349.0
       ],
       "pe": [
         21.8,
@@ -223,7 +227,7 @@ window.MONITOR_DATA = {
         13.9,
         12.6,
         11.2,
-        11.4
+        12.34
       ],
       "pcf": [
         18.8,
@@ -271,7 +275,7 @@ window.MONITOR_DATA = {
         80,
         91,
         94,
-        89.8
+        89.9
       ],
       "rsi14": [
         46,
@@ -295,15 +299,26 @@ window.MONITOR_DATA = {
         35,
         29,
         26,
-        47.3
+        46.3
       ]
-    }
+    },
+    "tech_phase": {
+      "phase": "👀 偏低关注区",
+      "phase_level": "neutral",
+      "phase_code": "LOW_WATCH",
+      "ma10": 349.82,
+      "ma20": 347.31,
+      "above_ma10": false,
+      "above_ma20": true
+    },
+    "ladder_level": "L1",
+    "ladder_text": "L1 极冷底线：存量不动，仅强制卖出每次新归属 RSU 的 50%–100%"
   },
   "buffett_indicator": {
-    "current_pct": 196,
-    "hist_trend_pct": 142,
-    "std_above_trend": 1.9,
-    "status": "高位警戒（强烈高估区）",
+    "current_pct": 237.7,
+    "hist_trend_pct": 216.9,
+    "std_above_trend": 1.33,
+    "status": "高位警戒 (+1.33σ，限速定投)",
     "level": "danger",
     "plain": "巴菲特指标 = 美国股市总市值 ÷ 美国名义 GDP。它衡量股市涨得是不是远远甩开了实体经济：<100% 便宜、100%–140% 合理、>160% 偏贵、>190% 历史极高区。标普 PE 目前看似只有 22% 分位，但 PB 93% + 巴菲特指标 ~196% 提醒你：美股整体并不便宜，千万别把 SGOV 一把梭进去，必须分批定投、等恐慌砸盘再加码！",
     "series_years": [
@@ -320,17 +335,17 @@ window.MONITOR_DATA = {
       "2026"
     ],
     "series_values": [
-      122,
-      138,
-      130,
-      152,
-      185,
-      201,
-      151,
-      174,
-      198,
-      205,
-      196
+      128.9,
+      145.6,
+      129.3,
+      157.4,
+      187.6,
+      205.0,
+      149.3,
+      178.2,
+      206.9,
+      227.6,
+      237.7
     ]
   },
   "indices": [
@@ -343,15 +358,15 @@ window.MONITOR_DATA = {
       "units": 1,
       "freq": "每周",
       "level": "neutral",
-      "sentiment": 44,
+      "sentiment": 41,
       "sentiment_text": "适中",
       "temp": 66,
       "temp_text": "适中偏热(第2间)",
-      "pe": 22.3,
+      "pe": 21.95,
       "pe_pct": 22,
       "pb": 5.4,
       "pb_pct": 93,
-      "erp": -0.61,
+      "erp": -0.64,
       "dingdi": 67.4,
       "dingdi_text": "中性",
       "plain": "盈利强撑住 PE，但 PB 93% + 巴菲特指标高位 + 股债风险溢价 -0.61%（美股盈利收益率不如 5% 美债），当前嘉信只按常规 1 份小额定投，绝不追高。",
@@ -398,6 +413,18 @@ window.MONITOR_DATA = {
           86,
           67.4
         ]
+      },
+      "raw_units": 1,
+      "brake_note": "",
+      "rsi14": 50.8,
+      "tech_phase": {
+        "phase": "中性震荡",
+        "phase_level": "neutral",
+        "phase_code": "NEUTRAL",
+        "ma10": 728.2,
+        "ma20": 722.66,
+        "above_ma10": true,
+        "above_ma20": true
       }
     },
     {
@@ -409,15 +436,15 @@ window.MONITOR_DATA = {
       "units": 1,
       "freq": "每周",
       "level": "neutral",
-      "sentiment": 44,
+      "sentiment": 41,
       "sentiment_text": "适中",
       "temp": 46,
       "temp_text": "适中",
-      "pe": 26.2,
+      "pe": 24.88,
       "pe_pct": 18,
       "pb": 9.2,
       "pb_pct": 70,
-      "erp": -1.21,
+      "erp": -1.18,
       "dingdi": 68.9,
       "dingdi_text": "中性",
       "plain": "AI 硬件长约需求仍硬（微明 B200 一年期合约新高），但对 US10Y 利率和科技巨头 CDS（ORCL 350bp / AVGO 165bp）最敏感。嘉信同样常规 1 份，等大跌恐慌再动用 SGOV。",
@@ -464,19 +491,31 @@ window.MONITOR_DATA = {
           88,
           68.9
         ]
+      },
+      "raw_units": 1,
+      "brake_note": "",
+      "rsi14": 51.9,
+      "tech_phase": {
+        "phase": "中性震荡",
+        "phase_level": "neutral",
+        "phase_code": "NEUTRAL",
+        "ma10": 671.25,
+        "ma20": 659.22,
+        "above_ma10": false,
+        "above_ma20": true
       }
     },
     {
       "id": "hs300",
       "name": "沪深300 (510300)",
       "market": "CN",
-      "date": "2026-12-31",
-      "action": "进攻",
-      "units": 2,
+      "date": "2026-12-30",
+      "action": "普通",
+      "units": 1,
       "freq": "每周",
-      "level": "good",
-      "sentiment": 21,
-      "sentiment_text": "恐惧",
+      "level": "neutral",
+      "sentiment": 36,
+      "sentiment_text": "适中",
       "temp": 33,
       "temp_text": "适中(第1间)",
       "pe": 13.2,
@@ -484,7 +523,7 @@ window.MONITOR_DATA = {
       "pb": 1.35,
       "pb_pct": 45,
       "erp": 6.01,
-      "dingdi": 90.1,
+      "dingdi": 90.6,
       "dingdi_text": "偏低关注",
       "extra": "3年盈利胜率 86% ｜ 建议股 6 债 4",
       "plain": "A股情绪跌至 21 触发「进攻 2 份」，风险溢价 +6.01%（股票相对国债极具性价比），叠加国家队诚通/国新持续增持科技央企。",
@@ -529,21 +568,33 @@ window.MONITOR_DATA = {
           48,
           66,
           85,
-          90.1
+          90.6
         ]
+      },
+      "raw_units": 1,
+      "brake_note": "",
+      "rsi14": 45.7,
+      "tech_phase": {
+        "phase": "👀 偏低关注区",
+        "phase_level": "neutral",
+        "phase_code": "LOW_WATCH",
+        "ma10": 4.02,
+        "ma20": 4.05,
+        "above_ma10": true,
+        "above_ma20": false
       }
     },
     {
       "id": "hstech",
       "name": "恒生科技 (03032)",
       "market": "HK",
-      "date": "2026-12-31",
-      "action": "进攻",
-      "units": 2,
+      "date": "2026-12-30",
+      "action": "普通",
+      "units": 1,
       "freq": "每周",
-      "level": "good",
-      "sentiment": 21,
-      "sentiment_text": "恐惧(A股)",
+      "level": "neutral",
+      "sentiment": 36,
+      "sentiment_text": "适中",
       "temp": 1,
       "temp_text": "极度低估(面板37)",
       "pe": 16.9,
@@ -551,7 +602,7 @@ window.MONITOR_DATA = {
       "pb": 2.4,
       "pb_pct": 28,
       "erp": 8.32,
-      "dingdi": 85.5,
+      "dingdi": 85.4,
       "dingdi_text": "偏低关注",
       "plain": "风险溢价高达 +8.32% 全场最高、PE 仅 2% 分位，但高度受美元指数 DXY 压制；在美元未明显转弱前适合分批低吸不加杠杆。",
       "series": {
@@ -595,21 +646,33 @@ window.MONITOR_DATA = {
           72,
           86,
           89,
-          85.5
+          85.4
         ]
+      },
+      "raw_units": 1,
+      "brake_note": "",
+      "rsi14": 44.2,
+      "tech_phase": {
+        "phase": "👀 偏低关注区",
+        "phase_level": "neutral",
+        "phase_code": "LOW_WATCH",
+        "ma10": 3.56,
+        "ma20": 3.55,
+        "above_ma10": false,
+        "above_ma20": false
       }
     },
     {
       "id": "cyb",
       "name": "创业板指 (159915)",
       "market": "CN",
-      "date": "2026-12-31",
-      "action": "下跌买入🚨",
-      "units": 2,
+      "date": "2026-12-30",
+      "action": "普通",
+      "units": 1,
       "freq": "每周",
-      "level": "good",
-      "sentiment": 21,
-      "sentiment_text": "恐惧",
+      "level": "neutral",
+      "sentiment": 36,
+      "sentiment_text": "适中",
       "temp": 0,
       "temp_text": "极度低估",
       "pe": 25.4,
@@ -617,7 +680,7 @@ window.MONITOR_DATA = {
       "pb": 3.5,
       "pb_pct": 16,
       "erp": 2.19,
-      "dingdi": 92.6,
+      "dingdi": 92.8,
       "dingdi_text": "偏低关注",
       "plain": "今天触发同事机器人「下跌买入 🚨」扫描（-10.83% / RSI 27 / 顶底 92.9），估值已回落到近 5 年底部区间。",
       "series": {
@@ -661,21 +724,33 @@ window.MONITOR_DATA = {
           56,
           78,
           90,
-          92.6
+          92.8
         ]
+      },
+      "raw_units": 1,
+      "brake_note": "",
+      "rsi14": 36.5,
+      "tech_phase": {
+        "phase": "👀 偏低关注区",
+        "phase_level": "neutral",
+        "phase_code": "LOW_WATCH",
+        "ma10": 2.28,
+        "ma20": 2.32,
+        "above_ma10": false,
+        "above_ma20": false
       }
     },
     {
       "id": "gold",
       "name": "黄金 (GOLD / 518880)",
       "market": "CMDTY",
-      "date": "2026-12-31",
-      "action": "进攻",
-      "units": 2,
+      "date": "2026-12-30",
+      "action": "普通",
+      "units": 1,
       "freq": "每周",
-      "level": "warn",
-      "sentiment": 22,
-      "sentiment_text": "恐惧",
+      "level": "neutral",
+      "sentiment": 30,
+      "sentiment_text": "适中",
       "temp": null,
       "temp_text": "无估值(看情绪)",
       "pe": null,
@@ -683,7 +758,7 @@ window.MONITOR_DATA = {
       "pb": null,
       "pb_pct": null,
       "erp": null,
-      "dingdi": 91.3,
+      "dingdi": 91.5,
       "dingdi_text": "偏低关注",
       "plain": "⚠️ 视角分歧：同事看板情绪跌到 22 首次升档进攻；但微明 12-28 提示「打古巴黄金都跌，短线偏弱」。适合小额定投、不宜重手赌单边。",
       "series": {
@@ -727,15 +802,27 @@ window.MONITOR_DATA = {
           52,
           76,
           90,
-          91.3
+          91.5
         ]
+      },
+      "raw_units": 1,
+      "brake_note": "",
+      "rsi14": 36.7,
+      "tech_phase": {
+        "phase": "👀 偏低关注区",
+        "phase_level": "neutral",
+        "phase_code": "LOW_WATCH",
+        "ma10": 7.42,
+        "ma20": 7.5,
+        "above_ma10": false,
+        "above_ma20": false
       }
     },
     {
       "id": "btc",
       "name": "比特币 (BTC)",
       "market": "CRYPTO",
-      "date": "2026-12-31",
+      "date": "2027-01-01",
       "action": "强力",
       "units": 3,
       "freq": "每周",
@@ -749,7 +836,7 @@ window.MONITOR_DATA = {
       "pb": null,
       "pb_pct": null,
       "erp": null,
-      "dingdi": 90.6,
+      "dingdi": 90.3,
       "dingdi_text": "偏低关注",
       "extra": "Pi周期正常 ｜ 顶部指标 0/30 安全",
       "plain": "⚠️ 视角分歧：同事系统给到全场最高 3 份强力定投；但微明提醒盯防加密财库（MSTR/Tether）尾部风险，仅可作小仓位高弹性观察。",
@@ -794,8 +881,20 @@ window.MONITOR_DATA = {
           88,
           96,
           103,
-          90.6
+          90.3
         ]
+      },
+      "raw_units": 3,
+      "brake_note": "",
+      "rsi14": 48.0,
+      "tech_phase": {
+        "phase": "✅ 右侧企稳买点(站MA10)",
+        "phase_level": "good",
+        "phase_code": "BUY_CONFIRMED",
+        "ma10": 48867.75,
+        "ma20": 47334.89,
+        "above_ma10": true,
+        "above_ma20": true
       }
     }
   ],
@@ -804,49 +903,76 @@ window.MONITOR_DATA = {
       "code": "000933.SZ",
       "name": "神火股份",
       "sector": "煤铝一体（低成本铝）",
-      "price": 21.12,
+      "price": 21.14,
       "yardstick": "PB 分位 + 沪铝/动力煤双现货",
-      "pb": 2.1,
+      "pb": 1.56,
       "pb_pct": 32,
-      "div_yield": 5.8,
+      "div_yield": 3.86,
       "dingdi": 103.7,
-      "rsi14": 44.5,
+      "rsi14": 44.8,
       "spot_anchor": "铝价 1.91万（刹车线 1.8万）+ 煤价 1,128 强托底",
       "signal": "核心底仓（持有/逢低置换承接）",
       "level": "good",
-      "plain": "鹿鼎公第一重仓（21%）。煤强铝弱时煤炭利润自动对冲铝价下跌，现价 20.62 已略低于鹿鼎公 21.34 底部参考线，质地和抗跌性优于纯铝。"
+      "plain": "鹿鼎公第一重仓（21%）。煤强铝弱时煤炭利润自动对冲铝价下跌，现价 20.62 已略低于鹿鼎公 21.34 底部参考线，质地和抗跌性优于纯铝。",
+      "tech_phase": {
+        "phase": "✅ 右侧企稳买点(站MA10)",
+        "phase_level": "good",
+        "phase_code": "BUY_CONFIRMED",
+        "ma10": 20.96,
+        "ma20": 21.11,
+        "above_ma10": true,
+        "above_ma20": true
+      }
     },
     {
       "code": "000807.SZ",
       "name": "云铝股份",
       "sector": "水电纯铝",
-      "price": 19.9,
+      "price": 19.93,
       "yardstick": "PB 分位 + 铝社库 + 分红意愿",
-      "pb": 2.3,
+      "pb": 1.64,
       "pb_pct": 48,
-      "div_yield": 3.1,
+      "div_yield": 9.13,
       "dingdi": 105.7,
-      "rsi14": 41.4,
+      "rsi14": 41.8,
       "spot_anchor": "Mysteel社库 39.3万吨（低位去库）；公司100亿买理财分红意愿偏弱",
       "signal": "不在底割肉，反弹降仓/分批换神火",
       "level": "warn",
-      "plain": "纯铝反弹弹性大，但你持仓偏重且高位套牢；鹿鼎公 12-30 吐槽其不愿多分红。等铝价回 2.05–2.2万反弹时把仓位压下来。"
+      "plain": "纯铝反弹弹性大，但你持仓偏重且高位套牢；鹿鼎公 12-30 吐槽其不愿多分红。等铝价回 2.05–2.2万反弹时把仓位压下来。",
+      "tech_phase": {
+        "phase": "✅ 右侧企稳买点(站MA10)",
+        "phase_level": "good",
+        "phase_code": "BUY_CONFIRMED",
+        "ma10": 19.77,
+        "ma20": 20.03,
+        "above_ma10": true,
+        "above_ma20": false
+      }
     },
     {
       "code": "02899.HK",
       "name": "紫金矿业",
       "sector": "金铜资源龙头",
-      "price": 26.46,
+      "price": 26.38,
       "yardstick": "PB 分位 + 金价/铜关税政策",
-      "pb": 3.8,
+      "pb": 2.82,
       "pb_pct": 55,
-      "div_yield": 2.4,
+      "div_yield": 3.72,
       "dingdi": 86.7,
-      "rsi14": 59.0,
+      "rsi14": 58.5,
       "spot_anchor": "微明看空黄金短线 + 特朗普2027对精炼铜征15%税",
       "signal": "观望（不急补仓）",
       "level": "neutral",
-      "plain": "资源质地好，但短期同时受黄金回调与美国精炼铜关税扰动，先拿稳不急于补仓，看美元指数与铜价企稳信号。"
+      "plain": "资源质地好，但短期同时受黄金回调与美国精炼铜关税扰动，先拿稳不急于补仓，看美元指数与铜价企稳信号。",
+      "tech_phase": {
+        "phase": "✅ 右侧企稳买点(站MA10)",
+        "phase_level": "good",
+        "phase_code": "BUY_CONFIRMED",
+        "ma10": 24.89,
+        "ma20": 24.97,
+        "above_ma10": true,
+        "above_ma20": true
+      }
     },
     {
       "code": "601699.SH",
@@ -854,31 +980,49 @@ window.MONITOR_DATA = {
       "sector": "山西喷吹煤",
       "price": 12.72,
       "yardstick": "PB + 喷吹煤价 + 山西月产",
-      "pb": 0.78,
+      "pb": 0.8,
       "pb_pct": 18,
-      "div_yield": 5.5,
+      "div_yield": 1.48,
       "dingdi": 95.5,
       "rsi14": 46.5,
       "spot_anchor": "喷吹 1,270元 弱于动力煤 1,128元；鹿鼎公 12-30 认错买喷吹",
       "signal": "与山煤二选一整合（谨慎）",
       "level": "warn",
-      "plain": "鹿鼎公 12-30 刚复盘认错“动力煤多强，偏去搞喷吹错得离谱”，且山西有 Q4 费用计提与事故停产扰动，不宜重押。"
+      "plain": "鹿鼎公 12-30 刚复盘认错“动力煤多强，偏去搞喷吹错得离谱”，且山西有 Q4 费用计提与事故停产扰动，不宜重押。",
+      "tech_phase": {
+        "phase": "✅ 右侧企稳买点(站MA10)",
+        "phase_level": "good",
+        "phase_code": "BUY_CONFIRMED",
+        "ma10": 12.68,
+        "ma20": 12.71,
+        "above_ma10": true,
+        "above_ma20": true
+      }
     },
     {
       "code": "600546.SH",
       "name": "山煤国际",
       "sector": "山西动力煤",
-      "price": 11.29,
+      "price": 11.25,
       "yardstick": "PB + 动力煤 CCI5500 + 山西月产",
-      "pb": 1.35,
+      "pb": 1.3,
       "pb_pct": 25,
-      "div_yield": 6.2,
-      "dingdi": 85.8,
-      "rsi14": 55.4,
+      "div_yield": 3.18,
+      "dingdi": 85.9,
+      "rsi14": 54.5,
       "spot_anchor": "CCI 5500 涨至 1,128；山西月产 8,551万（未达 9,000万门槛）",
       "signal": "煤炭整合候选（强于喷吹）",
       "level": "neutral",
-      "plain": "动力煤现货强于喷吹煤，建议在山西煤反弹时将潞安/山煤合并精简为 1 只，减少精力分散。"
+      "plain": "动力煤现货强于喷吹煤，建议在山西煤反弹时将潞安/山煤合并精简为 1 只，减少精力分散。",
+      "tech_phase": {
+        "phase": "✅ 右侧企稳买点(站MA10)",
+        "phase_level": "good",
+        "phase_code": "BUY_CONFIRMED",
+        "ma10": 11.12,
+        "ma20": 11.01,
+        "above_ma10": true,
+        "above_ma20": true
+      }
     }
   ],
   "dividend_stocks": [
@@ -887,60 +1031,100 @@ window.MONITOR_DATA = {
       "name": "华能国际电力",
       "sector": "纯火电（强周期）",
       "price": 6.47,
-      "div_yield": 4.8,
+      "div_yield": 7.13,
       "target_low": 5.0,
       "target_high": 6.5,
       "pb_pct": 78,
-      "dingdi": 15.1,
+      "dingdi": 14.8,
       "rsi14": 69.0,
       "signal": "⚠️ 警戒：逢高分批止盈！",
       "level": "danger",
-      "plain": "你已翻倍（+100.5%）！11月电力行业利润骤降至249亿，煤价大涨持续压利润，鹿鼎公 12-30 明牌「纯火电拿不住了」。极佳的分批兑现利润窗口。"
+      "plain": "你已翻倍（+100.5%）！11月电力行业利润骤降至249亿，煤价大涨持续压利润，鹿鼎公 12-30 明牌「纯火电拿不住了」。极佳的分批兑现利润窗口。",
+      "pb": 1.31,
+      "tech_phase": {
+        "phase": "中性震荡",
+        "phase_level": "neutral",
+        "phase_code": "NEUTRAL",
+        "ma10": 6.24,
+        "ma20": 6.12,
+        "above_ma10": true,
+        "above_ma20": true
+      }
     },
     {
       "code": "00728.HK",
       "name": "中国电信",
       "sector": "电信运营商",
       "price": 4.72,
-      "div_yield": 6.6,
+      "div_yield": 6.09,
       "target_low": 5.0,
       "target_high": 6.5,
       "pb_pct": 52,
-      "dingdi": 50.4,
-      "rsi14": 71.2,
+      "dingdi": 50.6,
+      "rsi14": 70.2,
       "signal": "压舱石持有（合并到富途）",
       "level": "good",
-      "plain": "股息率稳在 6.5% 以上，富途港股红利税仅 10%，非常适合作为防守底仓；只在股息率被买到 5% 以下时再考虑止盈。"
+      "plain": "股息率稳在 6.5% 以上，富途港股红利税仅 10%，非常适合作为防守底仓；只在股息率被买到 5% 以下时再考虑止盈。",
+      "pb": 0.79,
+      "tech_phase": {
+        "phase": "中性震荡",
+        "phase_level": "neutral",
+        "phase_code": "NEUTRAL",
+        "ma10": 4.5,
+        "ma20": 4.43,
+        "above_ma10": true,
+        "above_ma20": true
+      }
     },
     {
       "code": "00941.HK",
       "name": "中国移动",
       "sector": "电信运营商",
-      "price": 80.3,
-      "div_yield": 6.8,
+      "price": 80.25,
+      "div_yield": 6.72,
       "target_low": 5.0,
       "target_high": 6.5,
       "pb_pct": 58,
-      "dingdi": 61.0,
-      "rsi14": 64.0,
+      "dingdi": 61.2,
+      "rsi14": 63.4,
       "signal": "压舱石持有（吃息不动）",
       "level": "good",
-      "plain": "现金流最稳的央企红利核心，与国内 1.75% 十年国债形成 5%+ 息差，继续安心吃息。"
+      "plain": "现金流最稳的央企红利核心，与国内 1.75% 十年国债形成 5%+ 息差，继续安心吃息。",
+      "pb": 1.06,
+      "tech_phase": {
+        "phase": "中性震荡",
+        "phase_level": "neutral",
+        "phase_code": "NEUTRAL",
+        "ma10": 78.9,
+        "ma20": 78.22,
+        "above_ma10": true,
+        "above_ma20": true
+      }
     },
     {
       "code": "00883.HK",
       "name": "中国海洋石油",
       "sector": "上游油气",
-      "price": 22.24,
-      "div_yield": 6.4,
+      "price": 22.3,
+      "div_yield": 6.64,
       "target_low": 5.5,
       "target_high": 7.5,
       "pb_pct": 62,
-      "dingdi": 83.4,
-      "rsi14": 56.5,
+      "dingdi": 83.2,
+      "rsi14": 57.7,
       "signal": "清港股通、留富途吃息",
       "level": "neutral",
-      "plain": "桶油成本极低、股息率稳健；但油价受中东停火预期压制，保留富途仓位（省一半红利税），卖掉腾讯证券里的港股通重复仓位。"
+      "plain": "桶油成本极低、股息率稳健；但油价受中东停火预期压制，保留富途仓位（省一半红利税），卖掉腾讯证券里的港股通重复仓位。",
+      "pb": 1.06,
+      "tech_phase": {
+        "phase": "✅ 右侧企稳买点(站MA10)",
+        "phase_level": "good",
+        "phase_code": "BUY_CONFIRMED",
+        "ma10": 21.89,
+        "ma20": 21.6,
+        "above_ma10": true,
+        "above_ma20": true
+      }
     }
   ],
   "correlations": [
@@ -1115,5 +1299,27 @@ window.MONITOR_DATA = {
       "level": "微明排雷器",
       "plain": "给甲骨文、博通、微软等发债买「违约保险」的保费（单位 bp）。平时不用天天看，一旦像最近甲骨文冲破 350bp 甚至引发高收益债整体利差飙升，就是美股流动性收紧的先行警报。"
     }
-  ]
+  ],
+  "state_changes": [],
+  "prev_state": {
+    "dxy_above_ma20": true,
+    "liq_level": "danger",
+    "tx_ladder": "L1",
+    "idx_spy_units": 1,
+    "idx_qqq_units": 1,
+    "idx_hs300_units": 1,
+    "idx_hstech_units": 1,
+    "idx_cyb_units": 1,
+    "idx_gold_units": 1,
+    "idx_btc_units": 3,
+    "stk_000933.SZ_phase": "BUY_CONFIRMED",
+    "stk_000807.SZ_phase": "BUY_CONFIRMED",
+    "stk_02899.HK_phase": "BUY_CONFIRMED",
+    "stk_601699.SH_phase": "BUY_CONFIRMED",
+    "stk_600546.SH_phase": "BUY_CONFIRMED",
+    "stk_00902.HK_phase": "NEUTRAL",
+    "stk_00728.HK_phase": "NEUTRAL",
+    "stk_00941.HK_phase": "NEUTRAL",
+    "stk_00883.HK_phase": "BUY_CONFIRMED"
+  }
 };
