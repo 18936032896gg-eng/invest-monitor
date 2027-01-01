@@ -214,16 +214,20 @@
   </header>
 
   <div class="container">
+    <!-- V2: Today State Changes Banner (Anti-Alert-Fatigue) -->
+    <div id="stateChangeBanner" style="display:none;margin-bottom:14px;padding:12px 16px;border-radius:12px;border:1px solid #3b82f6;background:rgba(37,99,235,.14);font-size:13px;"></div>
+
     <!-- Global Liquidity Valve (High Weight DXY) -->
     <section class="liq-hero">
       <div class="liq-header">
         <div class="liq-score-box">
           <div>
-            <div style="font-size:12px;color:var(--muted);">🌊 全球流动性总阀评分（美元 DXY 占 40% 核心权重）</div>
-            <div style="display:flex;align-items:baseline;gap:10px;margin-top:2px;">
+            <div style="font-size:12px;color:var(--muted);">🌊 全球流动性总阀评分（美元 DXY 占 40% 核心权重 + MA20 拐头刹车）</div>
+            <div style="display:flex;align-items:baseline;gap:10px;margin-top:2px;flex-wrap:wrap;">
               <span class="liq-score" id="liqScore">--</span>
               <span style="font-size:13px;color:var(--muted);">/ 100</span>
               <span id="liqRegimeBadge" class="badge b-warn">--</span>
+              <span id="dxyTrendBadge" class="badge b-neutral">--</span>
             </div>
           </div>
         </div>
@@ -262,6 +266,15 @@
       </div>
 
       <div id="txDecisionBanner" class="decision-banner"></div>
+
+      <!-- V2: Tencent L1 / L2 / L3 Actionable Reduction Ladder -->
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-title">
+          <span>🪜 腾讯 3 级可执行减持阶梯（告别临场犹豫，按档位机械执行）</span>
+          <span id="txLadderBadge" class="badge b-warn">--</span>
+        </div>
+        <div class="grid-3" id="txLadderCards"></div>
+      </div>
 
       <div class="grid-4" id="txKpis" style="margin-bottom:14px;"></div>
 
@@ -369,6 +382,7 @@
                 <th>PB(5年分位)</th>
                 <th>股息率</th>
                 <th>顶底 / RSI</th>
+                <th>右侧确认 (MA10/20)</th>
                 <th>现货与基本面硬锚</th>
                 <th>操作信号</th>
               </tr>
@@ -482,6 +496,29 @@ function initHeaderAndLiquidity() {
   const rb = document.getElementById("liqRegimeBadge");
   rb.textContent = liq.regime;
   rb.className = "badge " + badgeClass(liq.regime_level);
+
+  const dtb = document.getElementById("dxyTrendBadge");
+  if (liq.dxy_trend) {
+    dtb.textContent = "DXY 趋势：" + liq.dxy_trend;
+    dtb.className = "badge " + (liq.brake_active ? "b-danger" : "b-good");
+  } else {
+    dtb.textContent = "DXY MA20 监控就绪";
+  }
+
+  // V2: State Changes Banner
+  const chgBox = document.getElementById("stateChangeBanner");
+  const changes = D.state_changes || [];
+  chgBox.style.display = "block";
+  if (changes.length > 0) {
+    chgBox.style.borderColor = "#22c55e";
+    chgBox.style.background = "rgba(34,197,94,.12)";
+    chgBox.innerHTML = `<div style="font-weight:700;margin-bottom:4px;color:#4ade80;">🆕 今日新发生 ${changes.length} 项策略状态切换（Bark 已高优先级响铃推送）：</div>` +
+      changes.map(c => `<div style="margin-top:2px;">• ${c}</div>`).join("");
+  } else {
+    chgBox.style.borderColor = "#253154";
+    chgBox.style.background = "rgba(19,26,46,.85)";
+    chgBox.innerHTML = `<span style="color:var(--muted);">🔕 <b>今日无关键状态切换</b>（Bark 采用静默模式推送，防止告警疲劳；仅当定投档位、DXY 破 MA20、腾讯阶梯或个股右侧买卖确认切换时才响铃提醒）。</span>`;
+  }
   document.getElementById("liqPlain").textContent = "💡 大白话解读：" + liq.summary_plain;
 
   const cardsHtml = liq.items.map(it => {
@@ -556,6 +593,50 @@ function updateTxDecision() {
   banner.style.background = bg;
   banner.style.borderColor = border;
   banner.innerHTML = `<h3>${title}</h3><p style="font-size:13px;color:#e2e8f0;margin-top:4px;">${body}</p>`;
+
+  // V2: Render L1 / L2 / L3 Actionable Ladder
+  const peCur = tx.pe.current;
+  const ddCur = tx.dingdi.current;
+  const rsiCur = tx.dingdi.rsi14;
+  const curTier = (peCur >= 20 || (ddCur <= 0 && rsiCur >= 75)) ? "L3"
+    : (peCur >= 16 || (ddCur <= 15 && rsiCur >= 68)) ? "L2" : "L1";
+  const excess = Math.max(0, w - cap);
+  const lb = document.getElementById("txLadderBadge");
+  lb.textContent = `当前所处阶梯：${curTier}` + (tx.tech_phase ? ` ｜ ${tx.tech_phase.phase}` : "");
+  lb.className = "badge " + (curTier === "L3" ? "b-danger" : curTier === "L2" ? "b-good" : "b-warn");
+
+  const ladders = [
+    {
+      id: "L1", name: "L1 极冷底线区", cond: "PE < 16 且未短线超买",
+      action: excess > 0
+        ? `存量老股先不动；<b>每次新归属 RSU 强制卖 50%–100%</b> 换美元去嘉信，锁住敞口不再膨胀。`
+        : `占比已达标，安心持有等修复。`
+    },
+    {
+      id: "L2", name: "L2 估值修复 / 波段高点", cond: "PE 16–19.9 或 (顶底 ≤15 且 RSI ≥68)",
+      action: excess > 0
+        ? `开窗时卖出超出上限部分的 <b>1/3（约总资产的 ${(excess/3).toFixed(1)}%）</b>，把资金分批换入嘉信 VOO/QQQ/SGOV。`
+        : `占比已达标，可小仓波段降本。`
+    },
+    {
+      id: "L3", name: "L3 偏热 / 极端超买", cond: "PE ≥ 20 或 (顶底 ≤0 且 RSI ≥75)",
+      action: excess > 0
+        ? `开窗时<b>一次性将超出部分（约总资产的 ${excess.toFixed(1)}%）压回 ≤${cap}% 目标上限</b>，彻底解除单一公司风险！`
+        : `估值偏热，留意止盈。`
+    }
+  ];
+  document.getElementById("txLadderCards").innerHTML = ladders.map(l => {
+    const active = l.id === curTier;
+    return `
+      <div class="metric-card" style="${active ? "border-color:#38bdf8;box-shadow:0 0 0 1px #38bdf8;background:rgba(56,189,248,.09);" : "opacity:.78;"}">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <b style="font-size:13.5px;">${l.name}</b>
+          <span class="badge ${active ? "b-neutral" : "b-warn"}">${active ? "👉 当前所处" : l.id}</span>
+        </div>
+        <div style="font-size:11.5px;color:#7dd3fc;margin-top:4px;">触发条件：${l.cond}</div>
+        <div class="m-plain" style="color:#e2e8f0;margin-top:6px;">${l.action}</div>
+      </div>`;
+  }).join("");
 }
 
 function initTencentPanel() {
@@ -708,7 +789,9 @@ function renderIndexCards() {
         <span>温度：<b>${idx.temp !== null ? idx.temp + "%" : "—"}</b></span>
         <span>溢价差：<b>${idx.erp !== null ? (idx.erp > 0 ? "+" : "") + idx.erp + "%" : "—"}</b></span>
       </div>
-      ${idx.extra ? `<div style="font-size:11px;color:#7dd3fc;margin-top:6px;">${idx.extra}</div>` : ""}
+      ${idx.brake_note ? `<div style="font-size:11px;color:#fbbf24;margin-top:5px;">🚦 ${idx.brake_note}</div>` : ""}
+      ${idx.tech_phase && idx.tech_phase.phase_code !== "NEUTRAL" ? `<div style="font-size:11px;color:#4ade80;margin-top:3px;">${idx.tech_phase.phase}</div>` : ""}
+      ${idx.extra ? `<div style="font-size:11px;color:#7dd3fc;margin-top:4px;">${idx.extra}</div>` : ""}
     </div>`).join("");
 }
 
@@ -751,31 +834,40 @@ function renderIndexDetail(id) {
 }
 
 function initPanel3() {
-  document.getElementById("cyclicalTbody").innerHTML = D.cyclical_stocks.map(s => `
+  document.getElementById("cyclicalTbody").innerHTML = D.cyclical_stocks.map(s => {
+    const ph = s.tech_phase;
+    const phHtml = ph
+      ? `<span class="badge ${badgeClass(ph.phase_level)}">${ph.phase}</span><div style="font-size:11px;color:var(--muted);margin-top:3px;">MA10:${ph.ma10} / MA20:${ph.ma20}</div>`
+      : `<span class="badge b-neutral">待云端刷新</span>`;
+    return `
     <tr>
       <td><b>${s.name}</b><br/><span style="font-size:11px;color:var(--muted);">${s.code} · ${s.sector}</span></td>
       <td><b>${s.price}</b></td>
       <td>PB ${s.pb}<br/><span style="font-size:11px;color:#7dd3fc;">近5年 ${s.pb_pct}% 分位</span></td>
       <td>${s.div_yield}%</td>
       <td>顶底 <b>${s.dingdi}</b><br/><span style="font-size:11px;color:var(--muted);">RSI ${s.rsi14}</span></td>
-      <td style="max-width:290px;font-size:12px;">${s.spot_anchor}<div style="color:var(--muted);margin-top:3px;">${s.plain}</div></td>
+      <td>${phHtml}</td>
+      <td style="max-width:270px;font-size:12px;">${s.spot_anchor}<div style="color:var(--muted);margin-top:3px;">${s.plain}</div></td>
       <td><span class="badge ${badgeClass(s.level)}">${s.signal}</span></td>
-    </tr>`).join("");
+    </tr>`;
+  }).join("");
 
   document.getElementById("dividendCards").innerHTML = D.dividend_stocks.map(s => {
     const pct = Math.max(0, Math.min(100, (s.div_yield / 9) * 100));
     const col = s.div_yield < s.target_low ? "#ef4444" : s.div_yield >= s.target_high ? "#22c55e" : "#38bdf8";
+    const phBadge = s.tech_phase ? `<span class="badge ${badgeClass(s.tech_phase.phase_level)}" style="margin-left:6px;">${s.tech_phase.phase}</span>` : "";
     return `
       <div class="metric-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-          <div><b>${s.name}</b> <span style="font-size:12px;color:var(--muted);">${s.code} · ${s.sector}</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div><b>${s.name}</b> <span style="font-size:12px;color:var(--muted);">${s.code} · ${s.sector}</span>${phBadge}</div>
           <span class="badge ${badgeClass(s.level)}">${s.signal}</span>
         </div>
-        <div style="display:flex;gap:18px;margin-top:8px;font-size:13px;">
+        <div style="display:flex;gap:18px;margin-top:8px;font-size:13px;flex-wrap:wrap;">
           <span>现价：<b>${s.price}</b></span>
           <span>股息率：<b style="color:${col};font-size:16px;">${s.div_yield}%</b></span>
           <span>顶底：<b>${s.dingdi}</b></span>
           <span>RSI：<b>${s.rsi14}</b></span>
+          ${s.tech_phase ? `<span style="color:var(--muted);">MA20: ${s.tech_phase.ma20}</span>` : ""}
         </div>
         <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${col};"></div></div>
         <div style="font-size:11px;color:var(--muted);margin-top:3px;">警戒线 &lt;${s.target_low}% ｜ 舒适吃息区 ≥${s.target_high}%</div>
@@ -883,7 +975,12 @@ function resetLocalPortfolio() {
 }
 
 function initGlossary() {
-  document.getElementById("glossaryList").innerHTML = D.glossary.map(g => `
+  const extraV2 = [
+    { term: "右侧企稳确认 (MA10 / MA20)", level: "V2 防接飞刀", plain: "只看顶底 ≥100 容易在急跌时反复接飞刀。V2 要求：买点需「近10日曾超卖 + 股价重站 MA10 且顶底拐头」才确认；卖点需「高位警戒 + 跌破 MA20」才确认止盈，既防接飞刀又不卖飞主升浪。" },
+    { term: "流动性刹车 & 状态切换降噪", level: "V2 风控引擎", plain: "当美元指数 DXY 站稳 MA20 上方且 ≥104、美债逼近 5% 时，系统自动给高估值美股定投限速（保留 SGOV 弹药）；且只有相比昨天发生真正「状态切换」时 Bark 才响铃提醒，平时静默送达，避免告警疲劳。" }
+  ];
+  const allG = [...D.glossary, ...extraV2];
+  document.getElementById("glossaryList").innerHTML = allG.map(g => `
     <div class="gloss-item">
       <h4><span>${g.term}</span><span class="badge b-neutral">${g.level}</span></h4>
       <p>${g.plain}</p>
