@@ -1,8 +1,8 @@
 // 自动生成的公开市场监测快照（V2 引擎，不含任何个人持仓隐私数据）
-// 自动更新于：2027-01-01 10:26 (北京时间)
+// 自动更新于：2027-01-01 10:27 (北京时间)
 window.MONITOR_DATA = {
   "meta": {
-    "updated_at": "2027-01-01 10:26 (北京时间)",
+    "updated_at": "2027-01-01 10:27 (北京时间)",
     "mode": "V2 自动化联动引擎（流动性刹车 + 右侧确认 + 切换降噪）",
     "data_note": "当前曲线基于 2026-12-31 实测估值分位/P10/P25/P50/P75/P90/顶底分数与宏观快照生成；执行 update_monitor.py 可自动拉取每日最新真实历史序列。"
   },
@@ -836,7 +836,7 @@ window.MONITOR_DATA = {
       "pb": null,
       "pb_pct": null,
       "erp": null,
-      "dingdi": 90.2,
+      "dingdi": 90.3,
       "dingdi_text": "偏低关注",
       "extra": "Pi周期正常 ｜ 顶部指标 0/30 安全",
       "plain": "⚠️ 视角分歧：同事系统给到全场最高 3 份强力定投；但微明提醒盯防加密财库（MSTR/Tether）尾部风险，仅可作小仓位高弹性观察。",
@@ -881,18 +881,18 @@ window.MONITOR_DATA = {
           88,
           96,
           103,
-          90.2
+          90.3
         ]
       },
       "raw_units": 3,
       "brake_note": "",
-      "rsi14": 48.1,
+      "rsi14": 48.0,
       "tech_phase": {
         "phase": "✅ 右侧企稳买点(站MA10)",
         "phase_level": "good",
         "phase_code": "BUY_CONFIRMED",
-        "ma10": 48870.9,
-        "ma20": 47336.46,
+        "ma10": 48866.34,
+        "ma20": 47334.18,
         "above_ma10": true,
         "above_ma20": true
       }
