@@ -1147,7 +1147,7 @@ function switchTab(id, shouldScroll) {
       const topbarH = (document.querySelector(".topbar") && document.querySelector(".topbar").offsetHeight) || 76;
       if (tabsEl) {
         const y = tabsEl.getBoundingClientRect().top + window.scrollY - topbarH - 8;
-        window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+        window.scrollTo(0, Math.max(0, y));
       }
     }
   }, 60);
