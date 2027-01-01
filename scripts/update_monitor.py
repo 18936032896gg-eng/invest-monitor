@@ -400,13 +400,32 @@ def save_snapshot(data: Dict[str, Any]) -> None:
 # 三、分级通知推送（状态切换才响铃，无变化静默！）
 # ==========================================
 
-def normalize_bark_endpoint(raw_url: str) -> str:
-    u = raw_url.strip().strip('"').strip("'")
-    if not u.startswith(("http://", "https://")):
-        # 如果用户直接填了纯 Bark Key（未带域名），自动补全官方服务器前缀
-        u = "https://api.day.app/" + u.lstrip("/")
-    m = re.match(r"^(https?://[^/]+/[^/?#]+)", u)
-    return (m.group(1).rstrip("/") + "/") if m else (u.rstrip("/") + "/")
+def parse_bark_target(raw_item: str) -> Optional[Tuple[str, str]]:
+    """
+    兼容用户可能填进 Secret 的各种格式，统一解析为 (server_base, device_key)：
+    - https://api.day.app/AbCdEf/这里改成你自己的推送内容
+    - https://api.day.app/AbCdEf
+    - api.day.app/AbCdEf/...
+    - AbCdEf (纯 Key)
+    """
+    u = raw_item.strip().strip('"').strip("'")
+    if not u:
+        return None
+    # 防止不小心连着键名一起粘进去
+    u = re.sub(r"^BARK_URLS?\s*=\s*", "", u, flags=re.I).strip()
+    if u.startswith(("http://", "https://")):
+        m = re.match(r"^(https?://[^/]+)/([^/?#]+)", u)
+        if m:
+            return m.group(1).rstrip("/"), m.group(2).strip()
+    elif "/" in u:
+        # 例如 api.day.app/AbCdEf/...
+        parts = [p for p in u.split("/") if p]
+        if len(parts) >= 2 and "." in parts[0]:
+            return "https://" + parts[0], parts[1]
+        return "https://api.day.app", parts[0]
+    else:
+        return "https://api.day.app", u
+    return None
 
 
 def send_bark_alert(data: Dict[str, Any], changes: List[str], alerts: List[str]) -> None:
@@ -415,7 +434,12 @@ def send_bark_alert(data: Dict[str, Any], changes: List[str], alerts: List[str])
         print("[INFO] 未设置 BARK_URLS / BARK_URL，跳过 iPhone Bark 推送。")
         return
 
-    urls = [normalize_bark_endpoint(x) for x in re.split(r"[,;\n]+", raw) if x.strip()]
+    targets = []
+    for x in re.split(r"[,;\n]+", raw):
+        parsed = parse_bark_target(x)
+        if parsed:
+            targets.append(parsed)
+
     liq = data["liquidity"]
     bf = data["buffett_indicator"]
     tx = data["tencent"]
@@ -425,15 +449,12 @@ def send_bark_alert(data: Dict[str, Any], changes: List[str], alerts: List[str])
     if has_change:
         title = f"🆕 状态切换({len(changes)}) | 流动性{liq['score']} | DXY {liq['items'][0]['value']}"
         level = "timeSensitive"
-        sound = "minuet"
     elif is_manual:
         title = f"🧭 投资早报(测试送达) | 流动性{liq['score']} | DXY {liq['items'][0]['value']}"
         level = "active"
-        sound = "minuet"
     else:
         title = f"🧭 例行早报(无切换) | 流动性{liq['score']} | DXY {liq['items'][0]['value']}"
         level = "passive"
-        sound = "silence"
 
     idx_brief = " / ".join(
         f"{x['name'].split(' ')[0]}:{x['action']}{x['units']}份"
@@ -453,19 +474,23 @@ def send_bark_alert(data: Dict[str, Any], changes: List[str], alerts: List[str])
     if not has_change and alerts:
         lines.append("📌 持续关注: " + "；".join(alerts[:2]))
 
-    payload = {
-        "title": title,
-        "body": "\n".join(lines),
-        "url": PAGE_URL,
-        "group": "投资信号雷达",
-        "level": level,
-        "sound": sound,
-    }
-
-    for i, endpoint in enumerate(urls, 1):
+    for i, (server, key) in enumerate(targets, 1):
+        payload = {
+            "device_key": key,
+            "title": title,
+            "body": "\n".join(lines),
+            "url": PAGE_URL,
+            "group": "投资信号雷达",
+            "level": level,
+        }
         try:
-            resp = requests.post(endpoint, json=payload, timeout=12)
-            print(f"[INFO] Bark 推送设备 #{i} (level={level}) 状态: {resp.status_code}")
+            resp = requests.post(f"{server}/push", json=payload, timeout=12)
+            msg = ""
+            try:
+                msg = str(resp.json().get("message", ""))
+            except Exception:
+                msg = resp.text[:80]
+            print(f"[INFO] Bark 推送设备 #{i} (level={level}) 状态: {resp.status_code} {msg}")
         except Exception as e:
             print(f"[WARN] Bark 推送设备 #{i} 失败: {e}")
 
